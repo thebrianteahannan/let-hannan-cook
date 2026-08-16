@@ -1,0 +1,436 @@
+[
+  {
+    "title": "Chicken Fried Rice",
+    "summary": "Day-old rice, scrambled egg, and whatever vegetables survived the week.",
+    "instructions": "Scramble eggs and set aside.\nCrisp cold rice in a hot oiled pan.\nAdd chicken, garlic, and frozen peas.\nSeason with soy and fold the eggs back in.",
+    "cook_time_min": 25,
+    "servings": 4,
+    "cuisine": "asian",
+    "protein": "chicken",
+    "image_path": "chicken-fried-rice",
+    "ingredients": [
+      { "name": "rice", "quantity": 3, "unit": "cups", "aisle": "pantry" },
+      { "name": "chicken", "quantity": 0.75, "unit": "lb", "aisle": "meat" },
+      { "name": "eggs", "quantity": 3, "unit": "whole", "aisle": "dairy" },
+      { "name": "garlic", "quantity": 2, "unit": "cloves", "aisle": "produce" },
+      { "name": "peas", "quantity": 1, "unit": "cup", "aisle": "other" },
+      { "name": "soy sauce", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "scallions", "quantity": 3, "unit": "whole", "aisle": "produce" },
+      { "name": "sesame oil", "quantity": 1, "unit": "tsp", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Miso Mushroom Bowls",
+    "summary": "Roasted mushrooms, a miso-butter drizzle, and rice.",
+    "instructions": "Roast mixed mushrooms with oil until browned.\nWhisk miso with butter, garlic, and a splash of water.\nSpoon over rice and mushrooms.\nFinish with scallions and sesame.",
+    "cook_time_min": 35,
+    "servings": 4,
+    "cuisine": "asian",
+    "protein": "veg",
+    "image_path": "miso-mushroom-bowls",
+    "ingredients": [
+      { "name": "mushrooms", "quantity": 1.5, "unit": "lb", "aisle": "produce" },
+      { "name": "miso", "quantity": 2, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "butter", "quantity": 2, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "garlic", "quantity": 2, "unit": "cloves", "aisle": "produce" },
+      { "name": "rice", "quantity": 2, "unit": "cups", "aisle": "pantry" },
+      { "name": "scallions", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "sesame oil", "quantity": 1, "unit": "tsp", "aisle": "pantry" },
+      { "name": "olive oil", "quantity": 2, "unit": "tbsp", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Sesame Cucumber Rice",
+    "summary": "A hot-night dinner: rice, smashed cucumber, and a sharp dressing.",
+    "instructions": "Smash cucumber and salt it briefly.\nDress with soy, sesame oil, garlic, and rice vinegar.\nSpoon over warm rice.\nAdd a fried egg if you want more dinner in it.",
+    "cook_time_min": 20,
+    "servings": 3,
+    "cuisine": "asian",
+    "protein": "veg",
+    "image_path": "sesame-cucumber-rice",
+    "ingredients": [
+      { "name": "cucumber", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "rice", "quantity": 2, "unit": "cups", "aisle": "pantry" },
+      { "name": "soy sauce", "quantity": 2, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "sesame oil", "quantity": 1, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "garlic", "quantity": 1, "unit": "clove", "aisle": "produce" },
+      { "name": "rice vinegar", "quantity": 1, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "scallions", "quantity": 2, "unit": "whole", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Chana Masala",
+    "summary": "Chickpeas in a tomato-onion gravy with cumin and garam masala.",
+    "instructions": "Cook onion until deep gold.\nAdd garlic, ginger, and spices until fragrant.\nStir in tomato and chickpeas with water.\nSimmer until thick. Finish with lemon and cilantro.",
+    "cook_time_min": 40,
+    "servings": 4,
+    "cuisine": "indian",
+    "protein": "veg",
+    "image_path": "chana-masala",
+    "ingredients": [
+      { "name": "chickpeas", "quantity": 30, "unit": "oz", "aisle": "pantry" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "aisle": "produce" },
+      { "name": "ginger", "quantity": 1, "unit": "tbsp", "aisle": "produce" },
+      { "name": "canned tomatoes", "quantity": 14, "unit": "oz", "aisle": "pantry" },
+      { "name": "cumin", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "garam masala", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "cilantro", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Skillet Chicken Tikka",
+    "summary": "Yogurt-marinated chicken, seared, then simmered in a quick sauce.",
+    "instructions": "Marinate chicken in yogurt, garlic, ginger, and spices.\nSear in a hot skillet.\nAdd tomato and a splash of water, simmer until cooked.\nServe with rice and cilantro.",
+    "cook_time_min": 40,
+    "servings": 4,
+    "cuisine": "indian",
+    "protein": "chicken",
+    "image_path": "skillet-chicken-tikka",
+    "ingredients": [
+      { "name": "chicken", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "yogurt", "quantity": 0.75, "unit": "cup", "aisle": "dairy" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "ginger", "quantity": 1, "unit": "tbsp", "aisle": "produce" },
+      { "name": "canned tomatoes", "quantity": 14, "unit": "oz", "aisle": "pantry" },
+      { "name": "garam masala", "quantity": 2, "unit": "tsp", "aisle": "spices" },
+      { "name": "cumin", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "rice", "quantity": 2, "unit": "cups", "aisle": "pantry" },
+      { "name": "cilantro", "quantity": 0.25, "unit": "cup", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Everyday Dal",
+    "summary": "Red lentils, turmeric, and a tadka of garlic and cumin.",
+    "instructions": "Simmer lentils with turmeric and salt until soft.\nIn a small pan, sizzle cumin and garlic in oil or ghee.\nPour the tadka over the dal.\nFinish with lemon and cilantro. Eat with rice.",
+    "cook_time_min": 35,
+    "servings": 4,
+    "cuisine": "indian",
+    "protein": "veg",
+    "image_path": "everyday-dal",
+    "ingredients": [
+      { "name": "red lentils", "quantity": 1.5, "unit": "cups", "aisle": "pantry" },
+      { "name": "turmeric", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "aisle": "produce" },
+      { "name": "cumin", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "onion", "quantity": 0.5, "unit": "whole", "aisle": "produce" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "cilantro", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "rice", "quantity": 2, "unit": "cups", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Saag-Style Spinach",
+    "summary": "A heap of spinach melted with garlic, ginger, and cumin.",
+    "instructions": "Wilt a lot of spinach with a splash of water.\nBlend or chop it roughly.\nCook onion, garlic, ginger, and cumin, then add the spinach.\nFinish with a knob of butter or cream if you want it lush.",
+    "cook_time_min": 30,
+    "servings": 4,
+    "cuisine": "indian",
+    "protein": "veg",
+    "image_path": "saag-style-spinach",
+    "ingredients": [
+      { "name": "spinach", "quantity": 1.5, "unit": "lb", "aisle": "produce" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "ginger", "quantity": 1, "unit": "tbsp", "aisle": "produce" },
+      { "name": "cumin", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "butter", "quantity": 2, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "lemon", "quantity": 0.5, "unit": "whole", "aisle": "produce" },
+      { "name": "chili flakes", "quantity": 0.25, "unit": "tsp", "aisle": "spices" }
+    ]
+  },
+  {
+    "title": "Vegetable Biryani Pot",
+    "summary": "One pot of spiced rice, vegetables, and a yogurt drizzle.",
+    "instructions": "Toast spices and onion in oil.\nAdd mixed vegetables, then rice and water.\nSteam until the rice is cooked and the bottom is toasty.\nServe with yogurt and cilantro.",
+    "cook_time_min": 45,
+    "servings": 6,
+    "cuisine": "indian",
+    "protein": "veg",
+    "image_path": "vegetable-biryani-pot",
+    "ingredients": [
+      { "name": "rice", "quantity": 2, "unit": "cups", "aisle": "pantry" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "carrot", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "peas", "quantity": 1, "unit": "cup", "aisle": "other" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "garam masala", "quantity": 2, "unit": "tsp", "aisle": "spices" },
+      { "name": "yogurt", "quantity": 0.5, "unit": "cup", "aisle": "dairy" },
+      { "name": "cilantro", "quantity": 0.25, "unit": "cup", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Sunday Roast Chicken",
+    "summary": "Salt, heat, and time. The house will smell like you meant it.",
+    "instructions": "Salt the chicken generously and let it sit if you can.\nRoast at 425 on a bed of onion and potato.\nRest 15 minutes before carving.\nMake a quick pan jus with the drippings.",
+    "cook_time_min": 90,
+    "servings": 4,
+    "cuisine": "american",
+    "protein": "chicken",
+    "image_path": "sunday-roast-chicken",
+    "ingredients": [
+      { "name": "chicken", "quantity": 4, "unit": "lb", "aisle": "meat" },
+      { "name": "potato", "quantity": 2, "unit": "lb", "aisle": "produce" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 1, "unit": "head", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "butter", "quantity": 2, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Classic Meatloaf",
+    "summary": "The house may fight about this one. That is the point.",
+    "instructions": "Mix beef with onion, egg, breadcrumbs, and ketchup.\nShape into a loaf and paint the top with more ketchup.\nBake at 375 until cooked through.\nRest before slicing. Serve with mashed potato if you are committed.",
+    "cook_time_min": 75,
+    "servings": 6,
+    "cuisine": "american",
+    "protein": "beef",
+    "image_path": "classic-meatloaf",
+    "ingredients": [
+      { "name": "ground beef", "quantity": 2, "unit": "lb", "aisle": "meat" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "eggs", "quantity": 2, "unit": "whole", "aisle": "dairy" },
+      { "name": "breadcrumbs", "quantity": 1, "unit": "cup", "aisle": "pantry" },
+      { "name": "ketchup", "quantity": 0.5, "unit": "cup", "aisle": "pantry" },
+      { "name": "garlic", "quantity": 2, "unit": "cloves", "aisle": "produce" },
+      { "name": "worcestershire", "quantity": 1, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "House Chili",
+    "summary": "Beef, beans, chili powder, and a pot that gets better overnight.",
+    "instructions": "Brown the beef and onion.\nAdd garlic, chili powder, cumin, tomato, and beans.\nSimmer at least 40 minutes.\nServe with cheddar and whatever toppings the house demands.",
+    "cook_time_min": 70,
+    "servings": 6,
+    "cuisine": "american",
+    "protein": "beef",
+    "image_path": "house-chili",
+    "ingredients": [
+      { "name": "ground beef", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "chili powder", "quantity": 2, "unit": "tbsp", "aisle": "spices" },
+      { "name": "cumin", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "canned tomatoes", "quantity": 28, "unit": "oz", "aisle": "pantry" },
+      { "name": "black beans", "quantity": 15, "unit": "oz", "aisle": "pantry" },
+      { "name": "cheddar", "quantity": 1, "unit": "cup", "aisle": "dairy" }
+    ]
+  },
+  {
+    "title": "Baked Mac and Cheese",
+    "summary": "A cheddar sauce, a crunchy top, no boxed nonsense.",
+    "instructions": "Make a roux, whisk in milk, melt cheddar.\nStir in cooked macaroni.\nTop with more cheese and breadcrumbs.\nBake until the edges bubble.",
+    "cook_time_min": 45,
+    "servings": 6,
+    "cuisine": "american",
+    "protein": "veg",
+    "image_path": "baked-mac-and-cheese",
+    "ingredients": [
+      { "name": "macaroni", "quantity": 1, "unit": "lb", "aisle": "pantry" },
+      { "name": "cheddar", "quantity": 4, "unit": "cups", "aisle": "dairy" },
+      { "name": "milk", "quantity": 3, "unit": "cups", "aisle": "dairy" },
+      { "name": "butter", "quantity": 4, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "flour", "quantity": 0.25, "unit": "cup", "aisle": "pantry" },
+      { "name": "breadcrumbs", "quantity": 0.75, "unit": "cup", "aisle": "pantry" },
+      { "name": "mustard", "quantity": 1, "unit": "tsp", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Smash Burger Night",
+    "summary": "Thin patties, shredded onion, American cheese, toasted buns.",
+    "instructions": "Smash balls of beef onto a ripping-hot griddle.\nSalt, then flip when the edges are lacy.\nCheese, then stack on toasted buns with pickle and onion.\nMake more than you think. They disappear.",
+    "cook_time_min": 25,
+    "servings": 4,
+    "cuisine": "american",
+    "protein": "beef",
+    "image_path": "smash-burger-night",
+    "ingredients": [
+      { "name": "ground beef", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "buns", "quantity": 4, "unit": "whole", "aisle": "other" },
+      { "name": "american cheese", "quantity": 8, "unit": "slices", "aisle": "dairy" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "pickles", "quantity": 1, "unit": "cup", "aisle": "pantry" },
+      { "name": "butter", "quantity": 2, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "ketchup", "quantity": 0.25, "unit": "cup", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Sheet Pan Sausage Peppers",
+    "summary": "Sausage, peppers, and onion. Almost no dishes.",
+    "instructions": "Toss sausage, peppers, and onion with oil on a sheet pan.\nRoast at 425 until blistered and browned.\nFinish with vinegar or mustard.\nStuff into rolls or eat as-is.",
+    "cook_time_min": 40,
+    "servings": 4,
+    "cuisine": "american",
+    "protein": "pork",
+    "image_path": "sheet-pan-sausage-peppers",
+    "ingredients": [
+      { "name": "italian sausage", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "bell pepper", "quantity": 3, "unit": "whole", "aisle": "produce" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 2, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "mustard", "quantity": 2, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "rolls", "quantity": 4, "unit": "whole", "aisle": "other" }
+    ]
+  },
+  {
+    "title": "Herb Roast Potatoes and Chicken",
+    "summary": "French-ish: thyme, garlic, and a sheet pan that does the work.",
+    "instructions": "Toss chicken and potato with oil, thyme, and garlic.\nRoast until the potatoes are crisp and the chicken is done.\nSplash with lemon.\nEat with a green salad if you are feeling virtuous.",
+    "cook_time_min": 55,
+    "servings": 4,
+    "cuisine": "french",
+    "protein": "chicken",
+    "image_path": "herb-roast-potatoes-chicken",
+    "ingredients": [
+      { "name": "chicken", "quantity": 2, "unit": "lb", "aisle": "meat" },
+      { "name": "potato", "quantity": 2, "unit": "lb", "aisle": "produce" },
+      { "name": "garlic", "quantity": 6, "unit": "cloves", "aisle": "produce" },
+      { "name": "thyme", "quantity": 6, "unit": "sprigs", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "butter", "quantity": 1, "unit": "tbsp", "aisle": "dairy" }
+    ]
+  },
+  {
+    "title": "Ratatouille",
+    "summary": "Summer vegetables, olive oil, and time. Better the next day.",
+    "instructions": "Cook onion and garlic in olive oil.\nAdd eggplant, zucchini, and pepper in batches so they brown.\nStir in tomato and thyme, simmer until jammy.\nFinish with basil.",
+    "cook_time_min": 60,
+    "servings": 6,
+    "cuisine": "french",
+    "protein": "veg",
+    "image_path": "ratatouille",
+    "ingredients": [
+      { "name": "eggplant", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "zucchini", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "bell pepper", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "aisle": "produce" },
+      { "name": "canned tomatoes", "quantity": 14, "unit": "oz", "aisle": "pantry" },
+      { "name": "olive oil", "quantity": 0.25, "unit": "cup", "aisle": "pantry" },
+      { "name": "thyme", "quantity": 4, "unit": "sprigs", "aisle": "produce" },
+      { "name": "basil", "quantity": 0.5, "unit": "cup", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Mushroom Thyme Toast",
+    "summary": "Buttered mushrooms on thick toast. A Tuesday that feels like a bistro.",
+    "instructions": "Sauté mushrooms in butter without crowding.\nAdd garlic and thyme, then a splash of stock.\nSpoon over toasted bread.\nFinish with parsley and black pepper.",
+    "cook_time_min": 25,
+    "servings": 2,
+    "cuisine": "french",
+    "protein": "veg",
+    "image_path": "mushroom-thyme-toast",
+    "ingredients": [
+      { "name": "mushrooms", "quantity": 1, "unit": "lb", "aisle": "produce" },
+      { "name": "butter", "quantity": 3, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "garlic", "quantity": 2, "unit": "cloves", "aisle": "produce" },
+      { "name": "thyme", "quantity": 4, "unit": "sprigs", "aisle": "produce" },
+      { "name": "bread", "quantity": 4, "unit": "slices", "aisle": "other" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "chicken stock", "quantity": 0.25, "unit": "cup", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Onion Broth Bowls",
+    "summary": "A shorter onion soup: sweet onions, broth, toast, and cheese.",
+    "instructions": "Cook sliced onion slowly in butter until deep brown.\nAdd stock and thyme, simmer 20 minutes.\nLadle into bowls over toast.\nMelt cheese on top under the broiler.",
+    "cook_time_min": 50,
+    "servings": 4,
+    "cuisine": "french",
+    "protein": "veg",
+    "image_path": "onion-broth-bowls",
+    "ingredients": [
+      { "name": "onion", "quantity": 3, "unit": "lb", "aisle": "produce" },
+      { "name": "butter", "quantity": 3, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "chicken stock", "quantity": 6, "unit": "cups", "aisle": "pantry" },
+      { "name": "thyme", "quantity": 4, "unit": "sprigs", "aisle": "produce" },
+      { "name": "bread", "quantity": 4, "unit": "slices", "aisle": "other" },
+      { "name": "gruyere", "quantity": 1.5, "unit": "cups", "aisle": "dairy" },
+      { "name": "garlic", "quantity": 1, "unit": "clove", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Apple Cider Pork Chops",
+    "summary": "Seared chops with an apple-cider pan sauce and onions.",
+    "instructions": "Season and sear pork chops, then set aside.\nCook onion in the same pan.\nAdd cider and mustard, reduce.\nReturn the chops to finish in the sauce.",
+    "cook_time_min": 35,
+    "servings": 4,
+    "cuisine": "other",
+    "protein": "pork",
+    "image_path": "apple-cider-pork-chops",
+    "ingredients": [
+      { "name": "pork", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "apple cider", "quantity": 1, "unit": "cup", "aisle": "other" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "mustard", "quantity": 1, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "butter", "quantity": 2, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "olive oil", "quantity": 1, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "thyme", "quantity": 3, "unit": "sprigs", "aisle": "produce" },
+      { "name": "apple", "quantity": 1, "unit": "whole", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Garlic Shrimp Scampi",
+    "summary": "Shrimp, garlic, lemon, and butter over anything starchy.",
+    "instructions": "Sauté garlic in butter and olive oil.\nAdd shrimp and cook just until pink.\nSplash with lemon and a little pasta water or wine.\nToss with parsley and serve over pasta or bread.",
+    "cook_time_min": 20,
+    "servings": 4,
+    "cuisine": "other",
+    "protein": "fish",
+    "image_path": "garlic-shrimp-scampi",
+    "ingredients": [
+      { "name": "shrimp", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "garlic", "quantity": 5, "unit": "cloves", "aisle": "produce" },
+      { "name": "butter", "quantity": 4, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "olive oil", "quantity": 2, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "spaghetti", "quantity": 0.75, "unit": "lb", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Lentil Vegetable Soup",
+    "summary": "Brown lentils, carrot, and garlic. The pot does the talking.",
+    "instructions": "Sweat onion, carrot, and celery.\nAdd garlic, lentils, tomato, and stock.\nSimmer until the lentils are tender.\nFinish with olive oil and lemon.",
+    "cook_time_min": 50,
+    "servings": 6,
+    "cuisine": "other",
+    "protein": "veg",
+    "image_path": "lentil-vegetable-soup",
+    "ingredients": [
+      { "name": "brown lentils", "quantity": 1.5, "unit": "cups", "aisle": "pantry" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "carrot", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "celery", "quantity": 2, "unit": "stalks", "aisle": "produce" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "canned tomatoes", "quantity": 14, "unit": "oz", "aisle": "pantry" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Tuna White Bean Salad",
+    "summary": "No-cook dinner: tuna, beans, lemon, and a lot of olive oil.",
+    "instructions": "Drain tuna and beans.\nToss with red onion, parsley, lemon, and olive oil.\nSeason hard with salt and pepper.\nPile on toast or eat from the bowl.",
+    "cook_time_min": 15,
+    "servings": 3,
+    "cuisine": "other",
+    "protein": "fish",
+    "image_path": "tuna-white-bean-salad",
+    "ingredients": [
+      { "name": "tuna", "quantity": 10, "unit": "oz", "aisle": "pantry" },
+      { "name": "white beans", "quantity": 15, "unit": "oz", "aisle": "pantry" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "red onion", "quantity": 0.25, "unit": "whole", "aisle": "produce" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "bread", "quantity": 4, "unit": "slices", "aisle": "other" }
+    ]
+  }
+]

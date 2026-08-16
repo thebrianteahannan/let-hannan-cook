@@ -1,0 +1,19 @@
+---
+description: Keep the Admin Guide feature list accurate when the app changes
+alwaysApply: true
+---
+
+# House feature guide
+
+`src/lib/house-features.ts` is the source of truth for Admin → Guide.
+
+When you add, rename, hide, or remove a user-facing feature (pages, admin tabs, who can do what, quiet/hidden behavior):
+
+1. Update `HOUSE_FEATURES` in that file in the same change.
+2. Write what the house actually does today — no planned features, no marketing.
+3. Mark `quiet: true` if someone could miss it (filters, search, Tailscale, stars, cook-along, estimates).
+4. Set `who: "admin"` when only a house admin can do it.
+5. Do not invent a second catalog or CMS.
+6. After the Guide changes, run `npx tsx scripts/write-guide-pdf.ts` and upload `Let-Hannan-Cook-Guide.pdf` to Google Drive **CursorFiles** (upload-to-google rule). Return the `webViewLink`.
+
+The Guide tab reads this file. If the list is stale, the tab is wrong. The Drive PDF is the shareable copy.

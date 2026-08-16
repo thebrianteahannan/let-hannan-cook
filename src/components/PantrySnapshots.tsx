@@ -1,0 +1,226 @@
+"use client";
+
+import { FormEvent, KeyboardEvent } from "react";
+
+export type PantrySnap = {
+  id: number;
+  createdAt: string;
+  createdBy: string;
+  ownerId?: number | null;
+  source: string;
+  kind?: "fridge" | "pantry" | "spice" | "garden";
+  items: string[];
+  photos: { id: number; url: string }[];
+};
+
+function PhotoStrip({ photos, large = false }: { photos: { id: number; url: string }[]; large?: boolean }) {
+  if (!photos.length) return null;
+  return (
+    <div className={`flex gap-2 overflow-x-auto ${large ? "mt-2" : "mt-1"}`}>
+      {photos.map((photo) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={photo.id}
+          src={photo.url}
+          alt=""
+          className={`shrink-0 rounded-lg object-cover ${large ? "h-40 w-40" : "h-12 w-12"}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function formatWhen(iso: string) {
+  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+export function PantrySnapshots({
+  snapshots,
+  latest,
+  picked,
+  setPicked,
+  editingId,
+  editItems,
+  setEditItems,
+  editDraft,
+  setEditDraft,
+  editSuggestions,
+  highlight,
+  setHighlight,
+  busy,
+  onEdit,
+  onCancelEdit,
+  onSaveEdit,
+  onDelete,
+  onDraftKey,
+  title = "My Items",
+  noun = "items",
+  empty = "No snapshots yet. Add items and save one.",
+  addPlaceholder = "Add an item",
+  currentGroups,
+}: {
+  snapshots: PantrySnap[];
+  latest: PantrySnap | null;
+  picked: number[];
+  setPicked: (ids: number[]) => void;
+  editingId: number | null;
+  editItems: string[];
+  setEditItems: (items: string[]) => void;
+  editDraft: string;
+  setEditDraft: (v: string) => void;
+  editSuggestions: string[];
+  highlight: number;
+  setHighlight: (n: number) => void;
+  busy: boolean;
+  onEdit: (snap: PantrySnap) => void;
+  onCancelEdit: () => void;
+  onSaveEdit: () => void;
+  onDelete: (ids: number[]) => void;
+  onDraftKey: (e: KeyboardEvent<HTMLInputElement>) => void;
+  title?: string;
+  noun?: string;
+  empty?: string;
+  addPlaceholder?: string;
+  currentGroups?: { label: string; items: string[]; photos: { id: number; url: string }[] }[];
+}) {
+  function addEditItem(e: FormEvent) {
+    e.preventDefault();
+    const name = (highlight >= 0 && editSuggestions[highlight] ? editSuggestions[highlight] : editDraft).trim().toLowerCase();
+    if (!name || editItems.includes(name)) return;
+    setEditItems([...editItems, name]);
+    setEditDraft("");
+    setHighlight(-1);
+  }
+
+  return (
+    <section className="mt-5">
+      <div className="flex items-end justify-between gap-2">
+        <h2 className="font-serif text-2xl">{title}</h2>
+        {snapshots.length ? (
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setPicked(picked.length === snapshots.length ? [] : snapshots.map((s) => s.id))} className="text-xs font-semibold text-olive">
+              {picked.length === snapshots.length ? "Clear" : "Select all"}
+            </button>
+            {picked.length ? (
+              <button type="button" disabled={busy} onClick={() => onDelete(picked)} className="text-xs font-semibold text-pass">
+                Delete selected ({picked.length})
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm(`Delete all ${snapshots.length} ${noun} snapshots?`)) onDelete(snapshots.map((s) => s.id));
+              }}
+              className="text-xs font-semibold text-pass"
+            >
+              Delete all
+            </button>
+          </div>
+        ) : null}
+      </div>
+      {!snapshots.length ? <p className="mt-3 text-sm text-muted">{empty}</p> : (
+        <>
+          <ul className="mt-3 divide-y divide-rule rounded-xl border border-rule bg-card">
+            {snapshots.map((snap) => (
+              <li key={snap.id} className={`px-3 py-2 ${snap.id === latest?.id ? "bg-olive/10" : ""}`}>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(snap.id)}
+                    onChange={() => setPicked(picked.includes(snap.id) ? picked.filter((id) => id !== snap.id) : [...picked, snap.id])}
+                    className="h-4 w-4 shrink-0"
+                    aria-label={`Select ${formatWhen(snap.createdAt)}`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">{formatWhen(snap.createdAt)}{snap.id === latest?.id ? " · Current" : ""}</p>
+                    <p className="text-xs text-muted">
+                      {snap.items.length} {noun}
+                      {snap.photos.length ? ` · ${snap.photos.length} photo${snap.photos.length === 1 ? "" : "s"}` : ""}
+                      {snap.createdBy ? ` · ${snap.createdBy}'s ${noun === "spices" ? "spices" : noun === "plants" ? "garden" : "pantry"}` : ""}
+                    </p>
+                    {editingId !== snap.id ? <PhotoStrip photos={snap.photos} /> : null}
+                  </div>
+                  <button type="button" disabled={busy} onClick={() => onEdit(snap)} className="shrink-0 text-sm font-semibold text-olive">
+                    Edit
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => onDelete([snap.id])} className="shrink-0 text-sm font-semibold text-pass">
+                    Delete
+                  </button>
+                </div>
+                {editingId === snap.id ? (
+                  <div className="mt-2">
+                    <div className="flex flex-wrap gap-2">
+                      {editItems.map((item) => (
+                        <button key={item} type="button" onClick={() => setEditItems(editItems.filter((i) => i !== item))} className="rounded-full bg-card px-3 py-1 text-sm capitalize">
+                          {item} ×
+                        </button>
+                      ))}
+                    </div>
+                    <PhotoStrip photos={snap.photos} large />
+                    <form onSubmit={addEditItem} className="relative mt-2 flex gap-2">
+                      <input
+                        value={editDraft}
+                        onChange={(e) => {
+                          setEditDraft(e.target.value);
+                          setHighlight(-1);
+                        }}
+                        onKeyDown={onDraftKey}
+                        placeholder={addPlaceholder}
+                        autoComplete="off"
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-rule bg-card px-3 text-sm"
+                      />
+                      <button type="submit" className="h-10 rounded-xl border border-rule bg-card px-3 text-sm font-semibold">Add</button>
+                    </form>
+                    {editSuggestions.length ? (
+                      <ul className="mt-1 overflow-hidden rounded-xl border border-rule bg-card">
+                        {editSuggestions.map((name, i) => (
+                          <li key={name}>
+                            <button
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                if (!editItems.includes(name)) setEditItems([...editItems, name]);
+                                setEditDraft("");
+                              }}
+                              className={`block w-full px-3 py-2 text-left text-sm capitalize ${i === highlight ? "bg-olive/15 text-olive" : ""}`}
+                            >
+                              {name}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    <div className="mt-2 flex gap-2">
+                      <button type="button" disabled={busy || !editItems.length} onClick={onSaveEdit} className="h-10 flex-1 rounded-xl bg-olive text-sm font-semibold text-white disabled:opacity-50">
+                        Save changes
+                      </button>
+                      <button type="button" onClick={onCancelEdit} className="h-10 flex-1 rounded-xl border border-rule bg-card text-sm font-semibold">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          {latest && editingId === null ? (
+            <>
+              {(currentGroups?.length ? currentGroups : [{ label: "", items: latest.items, photos: latest.photos }]).map((group) => (
+                <div key={group.label || "current"} className="mt-3">
+                  {group.label ? <p className="text-xs font-semibold uppercase tracking-wide text-olive">{group.label}</p> : null}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <span key={`${group.label}-${item}`} className="rounded-full bg-card px-3 py-1 text-sm capitalize">{item}</span>
+                    ))}
+                  </div>
+                  <PhotoStrip photos={group.photos} large />
+                </div>
+              ))}
+            </>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}

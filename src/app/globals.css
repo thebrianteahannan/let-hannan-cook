@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  background: #f6f0e6;
+  color: #2a241f;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+::selection {
+  background: #c24b2a;
+  color: #fffbf4;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+.chip-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.house-nav-pad {
+  padding-top: calc(3.25rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+}
+
+.house-nav-pad main {
+  padding-top: 0.75rem;
+}
+
+.house-nav-h {
+  height: calc(100dvh - 11.25rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+@keyframes recipe-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes recipe-counter {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes recipe-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scaleX(0.85);
+  }
+  22% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-56px) scaleX(1.35);
+  }
+}
+
+@keyframes recipe-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.018);
+  }
+}
+
+@keyframes recipe-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes recipe-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.recipe-load-orbit {
+  animation: recipe-orbit 26s linear infinite;
+}
+
+.recipe-load-face {
+  animation: recipe-counter 26s linear infinite;
+}
+
+.recipe-load-steam {
+  animation: recipe-steam 3.6s ease-out infinite;
+}
+
+.recipe-load-plate {
+  animation: recipe-breathe 4.8s ease-in-out infinite;
+}
+
+.recipe-load-sweep {
+  animation: recipe-sweep 2.8s linear infinite;
+}
+
+.recipe-load-copy {
+  animation: recipe-fade-up 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-load-orbit,
+  .recipe-load-face,
+  .recipe-load-steam,
+  .recipe-load-plate,
+  .recipe-load-sweep,
+  .recipe-load-copy {
+    animation: none !important;
+  }
+}
+
+

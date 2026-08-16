@@ -1,0 +1,22 @@
+services:
+  web:
+    image: let-hannan-cook:latest
+    container_name: let-hannan-cook
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      HOST_PIN: "23"
+      PORT: "8080"
+      DATABASE_PATH: /app/data/app.db
+      MIGRATIONS_DIR: /app/pack/migrations
+      SEED_DIR: /app/pack/seed
+      OLLAMA_HOST: http://host.docker.internal:11434
+      SHARE_HOST: ${SHARE_HOST:-}
+      TAILSCALE_HOST: ${TAILSCALE_HOST:-}
+      TAILSCALE_URL: ${TAILSCALE_URL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data

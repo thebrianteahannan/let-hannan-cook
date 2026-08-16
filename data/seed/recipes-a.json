@@ -1,0 +1,389 @@
+[
+  {
+    "title": "Lemon Garlic Spaghetti",
+    "summary": "Weeknight pasta with a bright pan sauce and a pile of parsley.",
+    "instructions": "Boil spaghetti in salted water until just shy of done.\nWarm olive oil and butter, then bloom sliced garlic.\nAdd lemon zest, juice, and a splash of pasta water.\nToss in the spaghetti and parsley. Finish with pepper and cheese.",
+    "cook_time_min": 25,
+    "servings": 4,
+    "cuisine": "italian",
+    "protein": "veg",
+    "image_path": "lemon-garlic-spaghetti",
+    "ingredients": [
+      { "name": "spaghetti", "quantity": 1, "unit": "lb", "aisle": "pantry" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "aisle": "produce" },
+      { "name": "lemon", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "butter", "quantity": 2, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "parsley", "quantity": 0.5, "unit": "cup", "aisle": "produce" },
+      { "name": "parmesan", "quantity": 0.5, "unit": "cup", "aisle": "dairy" }
+    ]
+  },
+  {
+    "title": "Cacio e Pepe",
+    "summary": "Cheese, pepper, pasta water. That's the whole argument.",
+    "instructions": "Cook tonnarelli or spaghetti until very al dente.\nToast lots of black pepper in a dry pan.\nMelt pecorino with pasta water into a creamy sauce.\nToss hard off the heat so it stays glossy, not clumpy.",
+    "cook_time_min": 20,
+    "servings": 2,
+    "cuisine": "italian",
+    "protein": "veg",
+    "image_path": "cacio-e-pepe",
+    "ingredients": [
+      { "name": "spaghetti", "quantity": 0.75, "unit": "lb", "aisle": "pantry" },
+      { "name": "pecorino", "quantity": 1.5, "unit": "cups", "aisle": "dairy" },
+      { "name": "black pepper", "quantity": 2, "unit": "tsp", "aisle": "spices" },
+      { "name": "olive oil", "quantity": 1, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "salt", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "butter", "quantity": 1, "unit": "tbsp", "aisle": "dairy" }
+    ]
+  },
+  {
+    "title": "Weeknight Carbonara",
+    "summary": "Eggs, guanciale or bacon, and a silk sauce. No cream.",
+    "instructions": "Crisp diced bacon or guanciale.\nWhisk eggs with pecorino and pepper.\nCook spaghetti, then toss with the fat off heat.\nAdd the egg mixture and pasta water until it coats.",
+    "cook_time_min": 25,
+    "servings": 4,
+    "cuisine": "italian",
+    "protein": "pork",
+    "image_path": "carbonara",
+    "ingredients": [
+      { "name": "spaghetti", "quantity": 1, "unit": "lb", "aisle": "pantry" },
+      { "name": "bacon", "quantity": 6, "unit": "oz", "aisle": "meat" },
+      { "name": "eggs", "quantity": 4, "unit": "whole", "aisle": "dairy" },
+      { "name": "pecorino", "quantity": 1, "unit": "cup", "aisle": "dairy" },
+      { "name": "black pepper", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "garlic", "quantity": 1, "unit": "clove", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Chicken Piccata",
+    "summary": "Thin cutlets in a lemon-caper pan sauce. Fast and loud.",
+    "instructions": "Pound chicken thin and dredge in flour.\nSear in olive oil and butter until golden.\nDeglaze with lemon, stock, and capers.\nReturn chicken and finish with parsley.",
+    "cook_time_min": 30,
+    "servings": 4,
+    "cuisine": "italian",
+    "protein": "chicken",
+    "image_path": "chicken-piccata",
+    "ingredients": [
+      { "name": "chicken", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "flour", "quantity": 0.5, "unit": "cup", "aisle": "pantry" },
+      { "name": "lemon", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "capers", "quantity": 2, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "butter", "quantity": 3, "unit": "tbsp", "aisle": "dairy" },
+      { "name": "olive oil", "quantity": 2, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "chicken stock", "quantity": 0.5, "unit": "cup", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Minestrone Pot",
+    "summary": "A vegetable soup that eats like dinner, with beans and small pasta.",
+    "instructions": "Sweat onion, carrot, and celery in olive oil.\nAdd garlic, tomato, beans, and stock.\nSimmer, then add pasta and greens at the end.\nFinish with olive oil and parmesan.",
+    "cook_time_min": 45,
+    "servings": 6,
+    "cuisine": "italian",
+    "protein": "veg",
+    "image_path": "minestrone",
+    "ingredients": [
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "carrot", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "celery", "quantity": 2, "unit": "stalks", "aisle": "produce" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "canned tomatoes", "quantity": 28, "unit": "oz", "aisle": "pantry" },
+      { "name": "white beans", "quantity": 15, "unit": "oz", "aisle": "pantry" },
+      { "name": "small pasta", "quantity": 1, "unit": "cup", "aisle": "pantry" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "parmesan", "quantity": 0.5, "unit": "cup", "aisle": "dairy" }
+    ]
+  },
+  {
+    "title": "Skillet Margherita",
+    "summary": "No pizza stone. Just a hot skillet, dough, tomato, and basil.",
+    "instructions": "Heat a cast-iron skillet until very hot.\nStretch dough, oil it, and lay it in the pan.\nTop with crushed tomato, mozzarella, and olive oil.\nFinish under the broiler and shower with basil.",
+    "cook_time_min": 30,
+    "servings": 2,
+    "cuisine": "italian",
+    "protein": "veg",
+    "image_path": "skillet-margherita",
+    "ingredients": [
+      { "name": "pizza dough", "quantity": 1, "unit": "lb", "aisle": "other" },
+      { "name": "canned tomatoes", "quantity": 14, "unit": "oz", "aisle": "pantry" },
+      { "name": "mozzarella", "quantity": 8, "unit": "oz", "aisle": "dairy" },
+      { "name": "basil", "quantity": 1, "unit": "bunch", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 2, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "garlic", "quantity": 2, "unit": "cloves", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Shakshuka",
+    "summary": "Eggs poached in a cumin-spiked tomato and pepper sauce.",
+    "instructions": "Cook onion and bell pepper until soft.\nAdd garlic, cumin, paprika, and tomatoes.\nSimmer until thick, then nest eggs in the sauce.\nCover until whites set. Serve with bread and herbs.",
+    "cook_time_min": 35,
+    "servings": 4,
+    "cuisine": "mediterranean",
+    "protein": "veg",
+    "image_path": "shakshuka",
+    "ingredients": [
+      { "name": "eggs", "quantity": 6, "unit": "whole", "aisle": "dairy" },
+      { "name": "canned tomatoes", "quantity": 28, "unit": "oz", "aisle": "pantry" },
+      { "name": "bell pepper", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "cumin", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Lemon Herb Chicken",
+    "summary": "Roasted thighs with lemon, garlic, and a pan full of juices.",
+    "instructions": "Toss chicken with olive oil, lemon, garlic, and oregano.\nRoast at 425 until the skin is crisp.\nRest, then spoon pan juices over the top.\nServe with the roasted lemon halves.",
+    "cook_time_min": 50,
+    "servings": 4,
+    "cuisine": "mediterranean",
+    "protein": "chicken",
+    "image_path": "lemon-herb-chicken",
+    "ingredients": [
+      { "name": "chicken", "quantity": 2, "unit": "lb", "aisle": "meat" },
+      { "name": "lemon", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 5, "unit": "cloves", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "oregano", "quantity": 2, "unit": "tsp", "aisle": "spices" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "potato", "quantity": 1.5, "unit": "lb", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Chickpea Lemon Pasta",
+    "summary": "Pantry pasta: chickpeas, lemon, chili, and a lot of olive oil.",
+    "instructions": "Crisp chickpeas in olive oil with garlic and chili.\nBoil short pasta and save the water.\nToss pasta with chickpeas, lemon, and parsley.\nAdd pasta water until it looks saucy.",
+    "cook_time_min": 25,
+    "servings": 4,
+    "cuisine": "mediterranean",
+    "protein": "veg",
+    "image_path": "chickpea-lemon-pasta",
+    "ingredients": [
+      { "name": "short pasta", "quantity": 1, "unit": "lb", "aisle": "pantry" },
+      { "name": "chickpeas", "quantity": 15, "unit": "oz", "aisle": "pantry" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 0.25, "unit": "cup", "aisle": "pantry" },
+      { "name": "chili flakes", "quantity": 0.5, "unit": "tsp", "aisle": "spices" },
+      { "name": "parsley", "quantity": 0.5, "unit": "cup", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Baked Feta Tomatoes",
+    "summary": "The viral-adjacent tray: burst tomatoes, feta, and pasta or bread.",
+    "instructions": "Pile cherry tomatoes and a block of feta on a sheet.\nOlive oil, garlic, and oregano over everything.\nBake until the tomatoes collapse.\nStir into a sauce and toss with pasta.",
+    "cook_time_min": 40,
+    "servings": 4,
+    "cuisine": "mediterranean",
+    "protein": "veg",
+    "image_path": "baked-feta-tomatoes",
+    "ingredients": [
+      { "name": "cherry tomatoes", "quantity": 2, "unit": "pt", "aisle": "produce" },
+      { "name": "feta", "quantity": 8, "unit": "oz", "aisle": "dairy" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 0.25, "unit": "cup", "aisle": "pantry" },
+      { "name": "oregano", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "short pasta", "quantity": 0.75, "unit": "lb", "aisle": "pantry" },
+      { "name": "basil", "quantity": 0.5, "unit": "cup", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Greek Chicken Bowls",
+    "summary": "Lemon chicken, cucumber, tomato, and a quick yogurt sauce.",
+    "instructions": "Marinate chicken in lemon, garlic, and oregano, then roast.\nStir yogurt with cucumber, garlic, and lemon.\nPile rice or greens with tomato and onion.\nSlice the chicken over the top.",
+    "cook_time_min": 40,
+    "servings": 4,
+    "cuisine": "mediterranean",
+    "protein": "chicken",
+    "image_path": "greek-chicken-bowls",
+    "ingredients": [
+      { "name": "chicken", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "lemon", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "cucumber", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "tomato", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "yogurt", "quantity": 1, "unit": "cup", "aisle": "dairy" },
+      { "name": "olive oil", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "oregano", "quantity": 1, "unit": "tsp", "aisle": "spices" }
+    ]
+  },
+  {
+    "title": "White Bean Garlic Toast",
+    "summary": "Mashed beans, a lot of olive oil, and toast you can call dinner.",
+    "instructions": "Warm white beans with garlic and olive oil.\nMash some, leave some whole.\nPile on toasted bread with lemon and parsley.\nAdd chili flakes if the house allows it.",
+    "cook_time_min": 20,
+    "servings": 3,
+    "cuisine": "mediterranean",
+    "protein": "veg",
+    "image_path": "white-bean-toast",
+    "ingredients": [
+      { "name": "white beans", "quantity": 15, "unit": "oz", "aisle": "pantry" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "aisle": "produce" },
+      { "name": "olive oil", "quantity": 0.25, "unit": "cup", "aisle": "pantry" },
+      { "name": "lemon", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "bread", "quantity": 4, "unit": "slices", "aisle": "other" },
+      { "name": "parsley", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "chili flakes", "quantity": 0.5, "unit": "tsp", "aisle": "spices" }
+    ]
+  },
+  {
+    "title": "Salsa Chicken Tacos",
+    "summary": "Chicken simmered in salsa, stuffed into warm tortillas.",
+    "instructions": "Simmer chicken in salsa and a splash of water until shreddable.\nWarm tortillas in a dry pan.\nPile with onion, cilantro, and lime.\nAdd avocado if you have one.",
+    "cook_time_min": 35,
+    "servings": 4,
+    "cuisine": "mexican",
+    "protein": "chicken",
+    "image_path": "salsa-chicken-tacos",
+    "ingredients": [
+      { "name": "chicken", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "salsa", "quantity": 16, "unit": "oz", "aisle": "pantry" },
+      { "name": "tortillas", "quantity": 12, "unit": "whole", "aisle": "other" },
+      { "name": "onion", "quantity": 0.5, "unit": "whole", "aisle": "produce" },
+      { "name": "cilantro", "quantity": 0.5, "unit": "cup", "aisle": "produce" },
+      { "name": "lime", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "avocado", "quantity": 1, "unit": "whole", "aisle": "produce", "optional": true }
+    ]
+  },
+  {
+    "title": "Black Bean Enchiladas",
+    "summary": "Rolled tortillas, beans, cheese, and a red sauce baked until bubbly.",
+    "instructions": "Mix black beans with onion, cumin, and some cheese.\nRoll in tortillas and nest in a baking dish.\nCover with enchilada sauce and more cheese.\nBake until the edges crisp and the center melts.",
+    "cook_time_min": 45,
+    "servings": 4,
+    "cuisine": "mexican",
+    "protein": "veg",
+    "image_path": "black-bean-enchiladas",
+    "ingredients": [
+      { "name": "black beans", "quantity": 30, "unit": "oz", "aisle": "pantry" },
+      { "name": "tortillas", "quantity": 8, "unit": "whole", "aisle": "other" },
+      { "name": "enchilada sauce", "quantity": 20, "unit": "oz", "aisle": "pantry" },
+      { "name": "cheddar", "quantity": 2, "unit": "cups", "aisle": "dairy" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "cumin", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "cilantro", "quantity": 0.25, "unit": "cup", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Pork Chile Verde",
+    "summary": "Pork shoulder, tomatillos, and a long simmer. Worth it.",
+    "instructions": "Brown cubes of pork in a Dutch oven.\nBlend tomatillos, onion, garlic, and jalapeño.\nSimmer the pork in the sauce until tender.\nFinish with cilantro and lime.",
+    "cook_time_min": 120,
+    "servings": 6,
+    "cuisine": "mexican",
+    "protein": "pork",
+    "image_path": "pork-chile-verde",
+    "ingredients": [
+      { "name": "pork", "quantity": 2.5, "unit": "lb", "aisle": "meat" },
+      { "name": "tomatillos", "quantity": 1.5, "unit": "lb", "aisle": "produce" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 4, "unit": "cloves", "aisle": "produce" },
+      { "name": "jalapeño", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "cilantro", "quantity": 0.5, "unit": "cup", "aisle": "produce" },
+      { "name": "lime", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "cumin", "quantity": 1, "unit": "tsp", "aisle": "spices" }
+    ]
+  },
+  {
+    "title": "Breakfast Burrito Skillet",
+    "summary": "Eggs, potatoes, and salsa in one pan, wrapped or not.",
+    "instructions": "Crisp diced potato in oil.\nAdd onion and cooked sausage or skip the meat.\nScramble in eggs, then fold in salsa and cheese.\nWrap in tortillas or eat from the skillet.",
+    "cook_time_min": 30,
+    "servings": 4,
+    "cuisine": "mexican",
+    "protein": "other",
+    "image_path": "breakfast-burrito-skillet",
+    "ingredients": [
+      { "name": "eggs", "quantity": 8, "unit": "whole", "aisle": "dairy" },
+      { "name": "potato", "quantity": 1, "unit": "lb", "aisle": "produce" },
+      { "name": "onion", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "cheddar", "quantity": 1, "unit": "cup", "aisle": "dairy" },
+      { "name": "salsa", "quantity": 0.75, "unit": "cup", "aisle": "pantry" },
+      { "name": "tortillas", "quantity": 4, "unit": "whole", "aisle": "other" },
+      { "name": "olive oil", "quantity": 2, "unit": "tbsp", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Street Corn Bowls",
+    "summary": "Charred corn, lime crema, chili, and cilantro over rice.",
+    "instructions": "Char corn in a hot skillet.\nStir mayo or yogurt with lime, chili, and garlic.\nSpoon over rice with the corn and cotija.\nFinish with cilantro.",
+    "cook_time_min": 25,
+    "servings": 4,
+    "cuisine": "mexican",
+    "protein": "veg",
+    "image_path": "street-corn-bowls",
+    "ingredients": [
+      { "name": "corn", "quantity": 4, "unit": "ears", "aisle": "produce" },
+      { "name": "lime", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "yogurt", "quantity": 0.5, "unit": "cup", "aisle": "dairy" },
+      { "name": "cotija", "quantity": 0.5, "unit": "cup", "aisle": "dairy" },
+      { "name": "chili powder", "quantity": 1, "unit": "tsp", "aisle": "spices" },
+      { "name": "garlic", "quantity": 1, "unit": "clove", "aisle": "produce" },
+      { "name": "cilantro", "quantity": 0.25, "unit": "cup", "aisle": "produce" },
+      { "name": "rice", "quantity": 2, "unit": "cups", "aisle": "pantry" }
+    ]
+  },
+  {
+    "title": "Ginger Soy Salmon",
+    "summary": "A hot sheet pan, a sticky glaze, dinner in 20 minutes.",
+    "instructions": "Stir soy, honey, ginger, and garlic.\nRoast salmon at 425, glaze halfway through.\nAdd broccoli to the same pan.\nFinish with lime and scallions.",
+    "cook_time_min": 25,
+    "servings": 4,
+    "cuisine": "asian",
+    "protein": "fish",
+    "image_path": "ginger-soy-salmon",
+    "ingredients": [
+      { "name": "salmon", "quantity": 1.5, "unit": "lb", "aisle": "meat" },
+      { "name": "soy sauce", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "honey", "quantity": 1, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "ginger", "quantity": 1, "unit": "tbsp", "aisle": "produce" },
+      { "name": "garlic", "quantity": 2, "unit": "cloves", "aisle": "produce" },
+      { "name": "broccoli", "quantity": 1, "unit": "lb", "aisle": "produce" },
+      { "name": "lime", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "scallions", "quantity": 3, "unit": "whole", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Peanut Sesame Noodles",
+    "summary": "Cold or warm noodles with a peanut-sesame sauce and cucumber.",
+    "instructions": "Whisk peanut butter, soy, sesame oil, lime, and a little honey.\nCook noodles and rinse if you want them cold.\nToss with sauce, cucumber, and scallions.\nTop with sesame seeds.",
+    "cook_time_min": 20,
+    "servings": 4,
+    "cuisine": "asian",
+    "protein": "veg",
+    "image_path": "peanut-sesame-noodles",
+    "ingredients": [
+      { "name": "noodles", "quantity": 12, "unit": "oz", "aisle": "pantry" },
+      { "name": "peanut butter", "quantity": 0.33, "unit": "cup", "aisle": "pantry" },
+      { "name": "soy sauce", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "sesame oil", "quantity": 1, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "lime", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "cucumber", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "scallions", "quantity": 3, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 1, "unit": "clove", "aisle": "produce" }
+    ]
+  },
+  {
+    "title": "Ginger Veggie Stir Fry",
+    "summary": "A hot wok, mixed vegetables, and a three-ingredient sauce.",
+    "instructions": "Mix soy, ginger, garlic, and a pinch of sugar.\nStir-fry the firm vegetables first, then the tender ones.\nAdd sauce and toss until glossy.\nServe over rice.",
+    "cook_time_min": 25,
+    "servings": 4,
+    "cuisine": "asian",
+    "protein": "veg",
+    "image_path": "ginger-veggie-stir-fry",
+    "ingredients": [
+      { "name": "broccoli", "quantity": 1, "unit": "lb", "aisle": "produce" },
+      { "name": "bell pepper", "quantity": 1, "unit": "whole", "aisle": "produce" },
+      { "name": "carrot", "quantity": 2, "unit": "whole", "aisle": "produce" },
+      { "name": "garlic", "quantity": 3, "unit": "cloves", "aisle": "produce" },
+      { "name": "ginger", "quantity": 1, "unit": "tbsp", "aisle": "produce" },
+      { "name": "soy sauce", "quantity": 3, "unit": "tbsp", "aisle": "pantry" },
+      { "name": "rice", "quantity": 2, "unit": "cups", "aisle": "pantry" },
+      { "name": "sesame oil", "quantity": 1, "unit": "tsp", "aisle": "pantry" }
+    ]
+  }
+]

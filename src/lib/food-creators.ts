@@ -1,0 +1,257 @@
+export type FoodCreator = { name: string; dishes: string[]; hosts?: string[] };
+
+function c(name: string, dishes: string[], hosts: string[] = []): FoodCreator {
+  return { name, dishes, hosts };
+}
+
+export const FOOD_CREATORS: FoodCreator[] = [
+  c("Binging with Babish", ["Carbonara", "Lasagne", "Hamburger", "Fried Chicken", "Pizza Express Margherita", "Fish Pie"]),
+  c("Andrew Rea", ["Carbonara", "Lasagne", "Hamburger", "Fried Chicken"]),
+  c("Joshua Weissman", ["Fried Chicken", "Ramen", "Pizza Express Margherita", "Hamburger", "Steak"]),
+  c("Adam Ragusea", ["Pizza Express Margherita", "Fried Chicken", "Carbonara", "Meatloaf"]),
+  c("J. Kenji López-Alt", ["Carbonara", "Hamburger", "Fried Chicken", "Ramen", "Pizza Express Margherita", "Vinaigrette"]),
+  c("Kenji López-Alt", ["Carbonara", "Hamburger", "Fried Chicken", "Ramen", "Vinaigrette"]),
+  c("Chef John", ["Beef Bourguignon", "French Onion Soup", "Roast Chicken", "Meatloaf", "Apple Pie"], ["foodwishes.com"]),
+  c("Food Wishes", ["Beef Bourguignon", "French Onion Soup", "Roast Chicken", "Meatloaf"]),
+  c("Maangchi", ["Kimchi", "Bibimbap", "Tteokbokki", "Korean Fried Chicken", "Kimbap"]),
+  c("Seonkyoung Longest", ["Bibimbap", "Kimchi", "Korean Fried Chicken", "Japchae"]),
+  c("Aaron and Claire", ["Bibimbap", "Kimchi", "Korean Fried Chicken", "Ramen"]),
+  c("Marion Grasby", ["Pad Thai", "Green Curry", "Fried Rice", "Satay"]),
+  c("Marion's Kitchen", ["Pad Thai", "Green Curry", "Fried Rice", "Dumplings"]),
+  c("Pailin Chongchitnant", ["Pad Thai", "Green Curry", "Som Tum", "Pad See Ew"]),
+  c("Hot Thai Kitchen", ["Pad Thai", "Green Curry", "Som Tum"]),
+  c("Jet Tila", ["Pad Thai", "Fried Rice", "Green Curry", "Dumplings"]),
+  c("Made With Lau", ["Fried Rice", "Wontons", "Stir fry", "Congee"]),
+  c("Chinese Cooking Demystified", ["Mapo Tofu", "Fried Rice", "Dan Dan Noodles", "Wontons"]),
+  c("The Woks of Life", ["Fried Rice", "Dumplings", "Char Siu", "Wontons"]),
+  c("China Sichuan Food", ["Mapo Tofu", "Kung Pao", "Dan Dan Noodles"], ["chinasichuanfood.com"]),
+  c("Fuchsia Dunlop", ["Mapo Tofu", "Kung Pao", "Dan Dan Noodles"]),
+  c("Andrea Nguyen", ["Pho", "Banh Mi", "Spring Rolls", "Broken Rice"]),
+  c("Hungry Huy", ["Pho", "Banh Mi", "Broken Rice", "Spring Rolls"], ["hungryhuy.com"]),
+  c("Helen Rennie", ["Roast Chicken", "Steak", "Carbonara", "Soup"]),
+  c("Brian Lagerstrom", ["Pizza Express Margherita", "Hamburger", "Steak", "Carbonara"]),
+  c("Ethan Chlebowski", ["Fried Chicken", "Rice", "Stir fry", "Beans"]),
+  c("Pro Home Cooks", ["Ramen", "Fried Chicken", "Pizza Express Margherita"]),
+  c("Sorted Food", ["Carbonara", "Hamburger", "Apple Pie", "Pad Thai"]),
+  c("You Suck at Cooking", ["Pasta", "Eggs", "Rice", "Soup"]),
+  c("French Guy Cooking", ["Ratatouille", "Quiche Lorraine", "Crepes", "French Onion Soup"]),
+  c("Alex French Guy Cooking", ["Ratatouille", "Quiche Lorraine", "Crepes"]),
+  c("Pasta Grannies", ["Lasagne", "Carbonara", "Tiramisu", "Ravioli"]),
+  c("Vincenzo's Plate", ["Carbonara", "Lasagne", "Tiramisu", "Cacio e Pepe"]),
+  c("Benedetta Rossi", ["Lasagne", "Tiramisu", "Pizza Express Margherita"]),
+  c("The Pasta Queen", ["Carbonara", "Lasagne", "Cacio e Pepe", "Tiramisu"]),
+  c("Nadia Caterina Munno", ["Carbonara", "Lasagne", "Tiramisu"]),
+  c("Gennaro Contaldo", ["Lasagne", "Risotto", "Tiramisu", "Spaghetti Bolognese"]),
+  c("Gino D'Acampo", ["Lasagne", "Carbonara", "Tiramisu", "Risotto"]),
+  c("Sam the Cooking Guy", ["Hamburger", "Tacos", "Fried Chicken", "Steak"]),
+  c("Matty Matheson", ["Hamburger", "Steak", "Poutine", "Fried Chicken"]),
+  c("Mythical Kitchen", ["Hamburger", "Fried Chicken", "Pizza Express Margherita"]),
+  c("Max the Meat Guy", ["Steak", "Brisket", "Hamburger", "Ribs"]),
+  c("Townsends", ["Roast Chicken", "Meatloaf", "Pie", "Stew"]),
+  c("Beryl Shereshewsky", ["Dumplings", "Stew", "Rice", "Soup"]),
+  c("Uncle Roger", ["Egg Fried Rice", "Fried Rice", "Hainanese Chicken", "Nasi Lemak"]),
+  c("Strictly Dumpling", ["Ramen", "Pho", "Dumplings", "Fried Rice"]),
+  c("The Food Ranger", ["Ramen", "Pho", "Dumplings", "Hot pot"]),
+  c("Best Ever Food Review Show", ["Ramen", "Pho", "Tacos", "Curry"]),
+  c("Mark Wiens", ["Pad Thai", "Pho", "Biryani", "Ramen"]),
+  c("Mike Chen", ["Ramen", "Sushi", "Katsu", "Fried Chicken"]),
+  c("Preppy Kitchen", ["Apple Pie", "Chocolate Gateau", "Cookies", "Pancakes"]),
+  c("John Kanell", ["Apple Pie", "Cookies", "Chocolate Gateau"]),
+  c("CupcakeJemma", ["Chocolate Gateau", "Cookies", "Cupcakes", "Scones"]),
+  c("Rosanna Pansino", ["Cookies", "Cupcakes", "Chocolate Gateau"]),
+  c("Natasha's Kitchen", ["Apple Pie", "Borscht", "Pancakes", "Chicken"], ["natashaskitchen.com"]),
+  c("Laura in the Kitchen", ["Lasagne", "Chicken Parmesan", "Tiramisu", "Bruschetta"]),
+  c("Hilah Cooking", ["Tacos", "Enchiladas", "Chili", "Cornbread"], ["hilahcooking.com"]),
+  c("Claire Saffitz", ["Chocolate Gateau", "Cookies", "Pancakes", "Apple Pie"]),
+  c("Sohla El-Waylly", ["Fried Chicken", "Cookies", "Rice", "Stew"]),
+  c("Brad Leone", ["Pizza Express Margherita", "Steak", "Ferments"]),
+  c("Molly Baz", ["Pasta", "Chicken", "Salad", "Cookies"]),
+  c("Andy Baraghani", ["Pasta", "Salad", "Chicken", "Rice"]),
+  c("Chris Morocco", ["Pasta", "Chicken", "Steak", "Salad"]),
+  c("Carla Lalli Music", ["Pasta", "Cookies", "Salad", "Chicken"]),
+  c("Alison Roman", ["Shallot Pasta", "Chicken", "Cookies", "Stew"]),
+  c("Priya Krishna", ["Dal fry", "Chicken Tikka Masala", "Naan", "Biryani"]),
+  c("Deb Perelman", ["Cookies", "Apple Pie", "Macaroni", "Salad"], ["smittenkitchen.com"]),
+  c("Smitten Kitchen", ["Cookies", "Apple Pie", "Macaroni", "Salad"], ["smittenkitchen.com"]),
+  c("Justine Doiron", ["Pasta", "Salad", "Cookies", "Soup"]),
+  c("Justine Snacks", ["Pasta", "Salad", "Cookies"]),
+  c("Emily Mariko", ["Salmon Rice", "Rice", "Salmon", "Dumplings"]),
+  c("Tabitha Brown", ["Tacos", "Salad", "Pasta", "Soup"]),
+  c("Eitan Bernath", ["Cookies", "Pasta", "Chicken", "Pancakes"]),
+  c("Logan Moffitt", ["Cucumber", "Salad", "Pickles"]),
+  c("Samah Dada", ["Cookies", "Salad", "Pasta", "Smoothie"]),
+  c("Nisha Vora", ["Tacos", "Curry", "Cookies", "Salad"], ["rainbowplantlife.com"]),
+  c("Rainbow Plant Life", ["Tacos", "Curry", "Salad"], ["rainbowplantlife.com"]),
+  c("Dana Shultz", ["Tacos", "Cookies", "Curry", "Salad"]),
+  c("Minimalist Baker", ["Tacos", "Cookies", "Curry", "Salad"], ["minimalistbaker.com"]),
+  c("Tieghan Gerard", ["Pasta", "Chicken", "Cookies", "Salad"]),
+  c("Half Baked Harvest", ["Pasta", "Chicken", "Cookies", "Salad"], ["halfbakedharvest.com"]),
+  c("Nagi Maehashi", ["Pad Thai", "Fried Rice", "Lasagne", "Chicken"], ["recipetineats.com"]),
+  c("RecipeTin Eats", ["Pad Thai", "Fried Rice", "Lasagne", "Chicken"], ["recipetineats.com"]),
+  c("Lindsay Ostrom", ["Cookies", "Salad", "Pasta", "Soup"], ["pinchofyum.com"]),
+  c("Pinch of Yum", ["Cookies", "Salad", "Pasta"], ["pinchofyum.com"]),
+  c("Kate Morrissey", ["Salad", "Cookies", "Soup"], ["cookieandkate.com"]),
+  c("Cookie and Kate", ["Salad", "Cookies", "Soup"], ["cookieandkate.com"]),
+  c("Jeanine Donofrio", ["Salad", "Pasta", "Cookies"], ["loveandlemons.com"]),
+  c("Love and Lemons", ["Salad", "Pasta", "Cookies"], ["loveandlemons.com"]),
+  c("Beth Moncel", ["Pasta", "Rice", "Tacos", "Soup"], ["budgetbytes.com"]),
+  c("Budget Bytes", ["Pasta", "Rice", "Tacos", "Soup"], ["budgetbytes.com"]),
+  c("Chungah Rhee", ["Tacos", "Fried Chicken", "Pasta"], ["damndelicious.net"]),
+  c("Damn Delicious", ["Tacos", "Fried Chicken", "Pasta"], ["damndelicious.net"]),
+  c("Karina", ["Tacos", "Chicken", "Pasta"], ["cafedelites.com"]),
+  c("Cafe Delites", ["Tacos", "Chicken", "Pasta"], ["cafedelites.com"]),
+  c("Gina Homolka", ["Tacos", "Chicken", "Salad"], ["skinnytaste.com"]),
+  c("Skinnytaste", ["Tacos", "Chicken", "Salad"], ["skinnytaste.com"]),
+  c("Suzy Karadsheh", ["Shakshuka", "Falafel", "Hummus", "Chicken"], ["themediterraneandish.com"]),
+  c("The Mediterranean Dish", ["Shakshuka", "Falafel", "Hummus", "Tzatziki"], ["themediterraneandish.com"]),
+  c("Ali", ["Cookies", "Chicken", "Pasta"], ["gimmesomeoven.com"]),
+  c("Gimme Some Oven", ["Cookies", "Chicken", "Pasta"], ["gimmesomeoven.com"]),
+  c("Donal Skehan", ["Pasta", "Chicken", "Salad", "Fish Pie"], ["donalskehan.com"]),
+  c("David Lebovitz", ["Chocolate Gateau", "Cookies", "Tarte Tatin"], ["davidlebovitz.com"]),
+  c("Yotam Ottolenghi", ["Shakshuka", "Falafel", "Lamb Tagine", "Roast Chicken"], ["ottolenghi.co.uk"]),
+  c("Sami Tamimi", ["Falafel", "Hummus", "Chicken", "Salad"]),
+  c("Sanjeev Kapoor", ["Butter Chicken", "Biryani", "Naan", "Dal fry"], ["sanjeevkapoor.com"]),
+  c("Vikas Khanna", ["Chicken Tikka Masala", "Biryani", "Naan", "Korma"]),
+  c("Ranveer Brar", ["Biryani", "Butter Chicken", "Naan", "Korma"]),
+  c("Kunal Kapur", ["Biryani", "Butter Chicken", "Dal fry", "Naan"]),
+  c("Kabita's Kitchen", ["Biryani", "Dal fry", "Naan", "Paneer"]),
+  c("Hebbars Kitchen", ["Dosa", "Idli", "Biryani", "Sambar"]),
+  c("CookingShooking", ["Biryani", "Butter Chicken", "Street food"]),
+  c("Village Cooking Channel", ["Biryani", "Curry", "Fish", "Rice"]),
+  c("Food Fusion", ["Biryani", "Karahi", "Naan", "Kebab"]),
+  c("Your Food Lab", ["Biryani", "Butter Chicken", "Naan"]),
+  c("Bong Eats", ["Biryani", "Fish Curry", "Kosha Mangsho"]),
+  c("Get Curried", ["Biryani", "Butter Chicken", "Naan", "Dosa"]),
+  c("Nisha Madhulika", ["Dal fry", "Paneer", "Paratha", "Dosa"]),
+  c("Tarla Dalal", ["Dal fry", "Paneer", "Dosa", "Samosa"]),
+  c("Vahchef", ["Biryani", "Butter Chicken", "Dosa", "Naan"]),
+  c("Rajshri Food", ["Biryani", "Dosa", "Paneer", "Laddu"]),
+  c("Pati Jinich", ["Tacos", "Enchiladas", "Mole", "Salsa"]),
+  c("Rick Bayless", ["Tacos", "Enchiladas", "Salsa", "Chilli con Carne"]),
+  c("Rick Martinez", ["Tacos", "Enchiladas", "Churros", "Salsa"]),
+  c("Mely Martinez", ["Tacos", "Mole", "Enchiladas", "Salsa"], ["mexicoinmykitchen.com"]),
+  c("Mexico in my Kitchen", ["Tacos", "Mole", "Enchiladas"], ["mexicoinmykitchen.com"]),
+  c("Isabel Eats", ["Tacos", "Enchiladas", "Churros", "Salsa"]),
+  c("Jauja Cocina Mexicana", ["Tacos", "Mole", "Enchiladas", "Pozole"]),
+  c("De Mi Rancho a Tu Cocina", ["Tacos", "Salsa", "Beans", "Tortillas"]),
+  c("Marcela Valladolid", ["Tacos", "Enchiladas", "Rice", "Salsa"]),
+  c("Aarón Sánchez", ["Tacos", "Gumbo", "Chilli con Carne"]),
+  c("Just One Cookbook", ["Ramen", "Katsu", "Onigiri", "Japanese Curry"], ["justonecookbook.com"]),
+  c("Namiko Hirasawa Chen", ["Ramen", "Katsu", "Onigiri"], ["justonecookbook.com"]),
+  c("Ivan Orkin", ["Ramen", "Gyoza", "Rice"]),
+  c("Tim Anderson", ["Ramen", "Katsu", "Japanese Curry"]),
+  c("Tiffy Cooks", ["Dumplings", "Rice", "Noodles", "Buns"]),
+  c("Future Neighbor", ["Korean Fried Chicken", "Kimchi", "Rice"]),
+  c("Korean Bapsang", ["Kimchi", "Bibimbap", "Stew"], ["koreanbapsang.com"]),
+  c("Maangchi Kitchen", ["Kimchi", "Bibimbap", "Tteokbokki"]),
+  c("Carla Hall", ["Fried Chicken", "Apple Pie", "Pancakes", "Cornbread"]),
+  c("Alexander Smalls", ["Fried Chicken", "Gumbo", "Cornbread", "Jambalaya"]),
+  c("Kwame Onwuachi", ["Jambalaya", "Gumbo", "Jerk"]),
+  c("Leah Cohen", ["Pad Thai", "Noodles", "Satay"]),
+  c("Action Bronson", ["Steak", "Pasta", "Hamburger"]),
+  c("Sohla", ["Fried Chicken", "Cookies", "Rice"]),
+  c("Helen Rosner", ["Salad", "Pasta", "Cookies"]),
+  c("Melissa Clark", ["Roast Chicken", "Pasta", "Cookies", "Salad"]),
+  c("Ina Garten", ["Roast Chicken", "Lasagne", "Meatloaf", "French Onion Soup"]),
+  c("Ree Drummond", ["Meatloaf", "Pot Roast", "Cinnamon Rolls", "Lasagne"]),
+  c("The Pioneer Woman", ["Meatloaf", "Pot Roast", "Cinnamon Rolls"]),
+  c("Martha Stewart", ["Meatloaf", "Lasagne", "Apple Pie", "Roast Chicken"]),
+  c("Rachael Ray", ["Spaghetti Bolognese", "Chicken", "Lasagne", "Soup"]),
+  c("Giada De Laurentiis", ["Lasagne", "Carbonara", "Tiramisu", "Chicken Parmesan"]),
+  c("Guy Fieri", ["Hamburger", "Fried Chicken", "Macaroni"]),
+  c("Bobby Flay", ["Hamburger", "Tacos", "Steak", "Cornbread"]),
+  c("Alton Brown", ["Meatloaf", "Pancakes", "Fried Chicken", "Apple Pie"]),
+  c("Jacques Pépin", ["Roast Chicken", "French Onion Soup", "Omelette", "Ratatouille", "Hollandaise"]),
+  c("Julia Child", ["Beef Bourguignon", "French Onion Soup", "Coq au Vin", "Quiche Lorraine"]),
+  c("Nigella Lawson", ["Chocolate Gateau", "Pancakes", "Sticky Toffee Pudding"]),
+  c("Mary Berry", ["Victoria Sponge", "Quiche Lorraine", "Scones", "Shepherd's Pie"]),
+  c("Nadiya Hussain", ["Biryani", "Chocolate Gateau", "Bread"]),
+  c("Paul Hollywood", ["Bread", "Scones", "Pizza Express Margherita"]),
+  c("Jamie Oliver", ["Spaghetti Bolognese", "Chicken Tikka Masala", "Fish Pie", "Pad Thai"]),
+  c("Gordon Ramsay", ["Beef Wellington", "Steak Diane", "Sticky Toffee Pudding", "Fish Pie"]),
+  c("Heston Blumenthal", ["Fish Pie", "Steak", "Ice Cream"]),
+  c("Marco Pierre White", ["Steak Diane", "Beef Wellington", "Roast Chicken"]),
+  c("Rick Stein", ["Fish Pie", "Salmon", "Paella"]),
+  c("Nigel Slater", ["Roast Chicken", "Apple Pie", "Stew"]),
+  c("James Martin", ["Fish Pie", "Roast Chicken", "Pancakes"]),
+  c("Ken Hom", ["Fried Rice", "Dumplings", "Sweet and Sour"]),
+  c("Ching-He Huang", ["Fried Rice", "Dumplings", "Stir fry"]),
+  c("Madhur Jaffrey", ["Chicken Tikka Masala", "Dal fry", "Biryani", "Naan"]),
+  c("Meera Sodha", ["Dal fry", "Curry", "Naan"]),
+  c("David Chang", ["Ramen", "Pork", "Fried Chicken"]),
+  c("Roy Choi", ["Tacos", "Korean", "Short Ribs"]),
+  c("Christina Tosi", ["Cookies", "Birthday Cake", "Pie"]),
+  c("Joanna Gaines", ["Cookies", "Chicken", "Salad"]),
+  c("Alex Guarnaschelli", ["Fried Chicken", "Meatloaf", "Apple Pie"]),
+  c("Padma Lakshmi", ["Chicken Tikka Masala", "Dal fry", "Pad Thai"]),
+  c("José Andrés", ["Paella", "Gazpacho", "Patatas Bravas"]),
+  c("Wolfgang Puck", ["Pizza Express Margherita", "Salmon", "Wiener Schnitzel"]),
+  c("Emeril Lagasse", ["Jambalaya", "Gumbo", "Shrimp"]),
+  c("Anthony Bourdain", ["French Onion Soup", "Steak Diane", "Pad Thai"]),
+  c("Samin Nosrat", ["Roast Chicken", "Focaccia", "Carbonara"]),
+  c("Thomas Keller", ["Roast Chicken", "Salmon", "Quiche Lorraine"]),
+  c("Alice Waters", ["Roast Chicken", "Ratatouille", "Focaccia"]),
+  c("Lidia Bastianich", ["Lasagne", "Risotto", "Tiramisu", "Marinara", "Pesto"]),
+  c("Massimo Bottura", ["Tortellini", "Lasagne", "Tiramisu"]),
+  c("Nobu Matsuhisa", ["Sushi", "Miso", "Black Cod"]),
+  c("Morimoto", ["Sushi", "Ramen", "Katsu"]),
+  c("Chef Raphael", ["Nyama Choma", "Ugali", "Pilau", "Sukuma"], ["chef-raphael.com"]),
+  c("Caribbean Pot", ["Jerk", "Rice and Peas", "Roti", "Callaloo"], ["caribbeanpot.com"]),
+  c("Immaculate Bites", ["Jollof", "Jerk", "Fried Rice", "Plantain"], ["africanbites.com"]),
+  c("Donal", ["Pasta", "Chicken", "Fish Pie"]),
+  c("Nadiya", ["Biryani", "Chocolate Gateau"]),
+  c("Babish", ["Carbonara", "Lasagne", "Hamburger", "Fried Chicken"]),
+  c("Weissman", ["Fried Chicken", "Ramen", "Hamburger"]),
+  c("Heidi Swanson", ["Pizza", "Salad", "Pasta", "Soup"], ["101cookbooks.com"]),
+  c("Gaby Dalkin", ["Pizza", "Tacos", "Salad", "Pasta"], ["whatsgabycooking.com"]),
+  c("Kevin Lynch", ["Pizza", "Tacos", "Sandwich", "Soup"], ["closetcooking.com"]),
+  c("Closet Cooking", ["Pizza", "Tacos", "Sandwich", "Soup"], ["closetcooking.com"]),
+  c("Maria Lichty", ["Pizza", "Cookies", "Salad", "Pasta"], ["twopeasandtheirpod.com"]),
+  c("Jamie Schler", ["Pizza", "Cookies", "Cake", "Bread"], ["mybakingaddiction.com"]),
+  c("Sommer Collier", ["Pizza", "Tacos", "Chicken", "Salad"]),
+  c("Diana Kennedy", ["Salsa", "Mole", "Enchiladas"]),
+];
+
+const SOCIAL = new Set(["youtube.com", "youtu.be", "instagram.com", "facebook.com", "twitter.com", "x.com", "tiktok.com"]);
+const BROAD = new Set(["chicken", "cookies", "salad", "pasta", "steak", "shrimp", "noodles", "burger", "pizza", "bread", "rice", "soup", "pork", "curry", "tacos", "eggs", "pie", "cake", "fish", "beans"]);
+
+export function dishesForCreator(name: string) {
+  const key = name.trim().toLowerCase();
+  const hit = FOOD_CREATORS.find((row) => row.name.toLowerCase() === key);
+  if (hit) return hit.dishes;
+  return FOOD_CREATORS.find((row) => row.name.toLowerCase().includes(key) || key.includes(row.name.toLowerCase()))?.dishes || [];
+}
+
+export function isFoodCreator(name: string) {
+  const key = name.trim().toLowerCase();
+  return FOOD_CREATORS.some((row) => row.name.toLowerCase() === key);
+}
+
+function titleHitsDish(title: string, dish: string) {
+  const t = title.toLowerCase();
+  const d = dish.toLowerCase().trim();
+  if (!d) return false;
+  if (t === d) return true;
+  const words = d.split(/\s+/);
+  if (words.length >= 2) return t.includes(d);
+  if (BROAD.has(d)) return t === d;
+  return d.length >= 6 && t.includes(d);
+}
+
+export function creatorHostPerson(host: string) {
+  const key = host.trim().toLowerCase().replace(/^www\./, "");
+  if (!key || SOCIAL.has(key)) return null;
+  return FOOD_CREATORS.find((row) => (row.hosts || []).includes(key))?.name || null;
+}
+
+export function recipesForCreator(
+  creator: FoodCreator,
+  rows: { id: number; title: string; cuisine: string; sourceName?: string }[],
+) {
+  const hosts = new Set((creator.hosts || []).filter((h) => !SOCIAL.has(h)));
+  return rows.filter((row) => {
+    const host = (row.sourceName || "").toLowerCase().replace(/^www\./, "");
+    if (hosts.has(host)) return true;
+    return creator.dishes.some((dish) => titleHitsDish(row.title, dish));
+  });
+}

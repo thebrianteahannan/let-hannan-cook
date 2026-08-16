@@ -1,0 +1,556 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{fontspec}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{microtype}
+
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+
+\geometry{left=0.85in,right=0.85in,top=0.9in,bottom=0.85in}
+
+\setmainfont{Palatino}[
+  UprightFont = Palatino,
+  ItalicFont = Palatino-Italic,
+  BoldFont = Palatino-Bold,
+  BoldItalicFont = Palatino-BoldItalic
+]
+\setsansfont{Avenir Next}[
+  UprightFont = * Regular,
+  ItalicFont = * Italic,
+  BoldFont = * Demi Bold,
+  BoldItalicFont = * Demi Bold Italic
+]
+\setmonofont{Menlo}[Scale=0.84]
+
+\definecolor{cream}{HTML}{F6F0E6}
+\definecolor{ink}{HTML}{2A241F}
+\definecolor{muted}{HTML}{6B6258}
+\definecolor{terracotta}{HTML}{C24B2A}
+\definecolor{olive}{HTML}{5A6B45}
+\definecolor{gold}{HTML}{C4A05A}
+\definecolor{card}{HTML}{FFFBF4}
+\definecolor{rule}{HTML}{E4D8C4}
+\definecolor{pass}{HTML}{8A3B32}
+\definecolor{like}{HTML}{4E6B3C}
+
+\pagecolor{cream}
+\color{ink}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=terracotta,
+  urlcolor=olive,
+  pdftitle={Let Hannan Cook --- Product and Technical Design},
+  pdfauthor={Let Hannan Cook}
+}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.5em \@plus -0.3em}{0.55em}{\sffamily\bfseries\large\color{terracotta}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.15em \@plus -0.2em}{0.4em}{\sffamily\bfseries\color{ink}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-1em}{0.3em}{\sffamily\bfseries\small\color{olive}}}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\small\color{muted}Let Hannan Cook}
+\fancyhead[R]{\sffamily\small\color{muted}Product \& Technical Design}
+\fancyfoot[L]{\sffamily\small\color{muted}LAN household app}
+\fancyfoot[R]{\sffamily\small\color{muted}\thepage}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rule}\leaders\hrule height \footrulewidth\hfill}}
+
+\newcommand{\kicker}[1]{\noindent{\sffamily\bfseries\footnotesize\color{terracotta}\MakeUppercase{#1}}\par\vspace{4pt}}
+\newcommand{\chip}[2]{\tikz[baseline=-0.6ex]\node[fill=#1,text=white,font=\sffamily\bfseries\scriptsize,inner xsep=6pt,inner ysep=2.5pt,rounded corners=1.5pt]{#2};}
+\newcommand{\callout}[2]{%
+\noindent
+\begin{tikzpicture}
+\node[draw=rule,fill=card,inner sep=10pt,rounded corners=2pt,
+  text width=\dimexpr\textwidth-22pt\relax,align=left] {%
+  {\sffamily\bfseries #1}\\[5pt]#2};
+\end{tikzpicture}\par
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% COVER
+% ---------------------------------------------------------------------------
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[terracotta] (current page.north west) rectangle ([yshift=-2.35in]current page.north east);
+  \fill[olive] ([yshift=-2.35in]current page.north west) rectangle ([yshift=-2.42in]current page.north east);
+\end{tikzpicture}
+
+\vspace*{0.15in}
+{\color{cream}\sffamily\bfseries\footnotesize SWIPE\,·\,TALLY\,·\,COOK}
+
+\vspace{0.35in}
+{\color{cream}\sffamily\bfseries\Huge Let Hannan Cook}
+
+\vspace{0.12in}
+{\color{cream}\sffamily\Large Tinder for recipes --- for the house}
+
+\vspace{0.28in}
+{\color{cream}\small A LAN web app in Docker. Guests swipe meals. The house\\
+picks a weekly trio from shared tastes and shared ingredients.}
+
+\vspace{0.95in}
+
+\begin{tabularx}{\textwidth}{@{}X X X@{}}
+{\sffamily\bfseries\small\color{terracotta}Document} &
+{\sffamily\bfseries\small\color{terracotta}Audience} &
+{\sffamily\bfseries\small\color{terracotta}Date} \\[2pt]
+{\small Product \& technical design} &
+{\small Build the v1 app from this} &
+{\small 15 August 2026} \\
+\end{tabularx}
+
+\vspace{0.35in}
+{\color{rule}\hrule height 0.6pt}
+\vspace{0.28in}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\kicker{The loop}
+{\small Guests open a link on the home Wi-Fi, swipe left (pass) or right (like) on a recipe card with a photo and the full recipe underneath. Votes pile up. A host dashboard ranks most-liked and least-liked dishes, finds the ingredients those winners share, and names three recipes for the week --- plus one shopping list.}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\kicker{What this PDF decides}
+{\small Product shape, screens, identity without accounts, the weekly scoring rules, data model, API, Docker/LAN hosting, and a four-phase build. Stack choices are opinionated so implementation can start without a second design pass.}
+\end{minipage}
+
+\vspace{0.45in}
+\callout{One-sentence product}{A phone-first recipe deck for the household: swipe to vote, score to agree, shop once, cook three.}
+
+\newpage
+
+% ---------------------------------------------------------------------------
+\section{Product}
+% ---------------------------------------------------------------------------
+
+\kicker{Why this exists}
+Dinner negotiation is slow. A shared fridge does not imply a shared appetite. This app turns that argument into a game: everyone in the house gets a deck of recipes, votes with a swipe, and the cook gets a ranked board plus a weekly plan that is both popular and shoppable.
+
+\subsection{Jobs to be done}
+\begin{itemize}  \item \textbf{Guest:} ``Show me food. Let me say yes or no in two seconds.''
+  \item \textbf{Cook:} ``Tell me what the house actually wants, and make the grocery run coherent.''
+  \item \textbf{Host machine:} ``Stay on the LAN. One Docker command. Share a URL.''
+\end{itemize}
+
+\subsection{Non-goals for v1}
+\begin{itemize}  \item No public internet, no user accounts, no OAuth, no app stores.
+  \item No scraping of copyrighted recipe sites. Seed our own recipe pack.
+  \item No dietary-profile engine, nutrition API, or AI generation in v1.
+  \item No multi-household or persistence across houses. One kitchen.
+\end{itemize}
+
+\subsection{Roles}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\sffamily\bfseries}p{1.35in} X@{}}
+\toprule
+Guest & Anyone on the LAN. Enters a first name, swipes, can reopen the deck later. \\
+Cook / host & Same swipe powers, plus leaderboard, weekly trio, recipe seed/edit, and ``new week.'' Protected by a short PIN. \\
+House & Implicit actor: the aggregate of this week's swipes. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Success for v1}
+\begin{enumerate}  \item A visitor on a phone can swipe 20 recipes without creating an account.
+  \item Two or more people can vote in the same week and see a live leaderboard.
+  \item The host can generate a weekly trio whose recipes share a visible set of common ingredients, plus a combined shopping list.
+  \item \texttt{docker compose up} binds on the LAN; the host screen shows the URL and a QR code.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Experience}
+% ---------------------------------------------------------------------------
+
+The product is three surfaces. Everything else is support.
+
+\subsection{1. The deck}
+Full-viewport card on a phone. Top \textasciitilde55\% is the food photo. Below: title, cook time, servings, cuisine chips, then the recipe body (ingredients + steps) in a scroll region so the swipe gesture still owns the card chrome.
+
+\begin{itemize}  \item \chip{like}{RIGHT / LIKE} interested --- counts toward the house tally.
+  \item \chip{pass}{LEFT / PASS} not interested --- counts against, and the card leaves the deck.
+  \item Desktop fallback: the same two buttons. Keyboard: \texttt{J} pass, \texttt{K} like.
+  \item A guest can expand the recipe before voting. Voting is allowed only after the card is fully in view (no accidental stack-skip).
+  \item Undo last swipe (10 seconds) so a mis-swipe is cheap.
+\end{itemize}
+
+\noindent\textit{Empty state:} ``You're caught up for this week.'' Link to the leaderboard.
+
+\subsection{2. The board}
+Two ranked lists for the current week:
+
+\begin{itemize}  \item \textbf{Most liked} --- like count, then like ratio, then recency of last like.
+  \item \textbf{Least liked} --- pass count among recipes with at least one vote, same tie-breakers inverted.
+\end{itemize}
+
+Each row: thumbnail, title, \texttt{12 liked · 3 passed · 80\%}, and who voted (first names only). The cook sees this; guests can too --- transparency is part of the fun.
+
+\subsection{3. This week}
+The cook taps \textbf{Make this week's three}. The page shows:
+
+\begin{enumerate}  \item Three recipe cards, ranked 1--3, each with a one-line reason (``Most liked, uses garlic / lemon / parsley already in the liked set'').
+  \item A chip row of \textbf{common ingredients} mined from the most-liked set.
+  \item One \textbf{shopping list}: union of the trio's ingredients, quantities summed, pantry staples tagged.
+\end{enumerate}
+
+The trio is locked to the week until the cook hits \textbf{New week} (archives swipes into last week, resets the deck).
+
+\subsection{Join and identity}
+On first visit: ``What should we call you?'' First name, stored in a cookie + \texttt{localStorage}, mapped to a \texttt{guest} row. No password. Returning devices resume the same name. Name collisions append a short suffix (\texttt{Sam-2}). The cook route is \texttt{/cook} and asks for a 4-digit PIN from the environment.
+
+% ---------------------------------------------------------------------------
+\section{Screens and routes}
+% ---------------------------------------------------------------------------
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\small}p{1.55in} >{\sffamily\bfseries}p{1.25in} X@{}}
+\toprule
+\texttt{/} & Join & Name gate if no cookie; else redirect to deck. \\
+\texttt{/deck} & Deck & Card stack for the current week. \\
+\texttt{/board} & Board & Most / least liked live lists. \\
+\texttt{/week} & This week & Trio, common ingredients, shopping list. \\
+\texttt{/cook} & Host & PIN, add/edit recipes, new week, QR/URL. \\
+\texttt{/cook/recipes} & Catalog & Seed and maintain the recipe pack. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{0.15in}
+\begin{center}
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  box/.style={draw=rule,fill=card,rounded corners=2pt,inner sep=6pt,align=center,text width=1.15in},
+  arr/.style={-{Latex[length=2mm]},thick,olive}
+]
+  \node[box] (join) {Join\\name cookie};
+  \node[box,right=0.38in of join] (deck) {Deck\\swipe L/R};
+  \node[box,right=0.38in of deck] (board) {Board\\loved / passed};
+  \node[box,right=0.38in of board] (week) {This week\\trio + shop};
+  \node[box,below=0.38in of deck] (cook) {Cook PIN\\catalog + reset};
+  \draw[arr] (join) -- (deck);
+  \draw[arr] (deck) -- (board);
+  \draw[arr] (board) -- (week);
+  \draw[arr] (deck) -- (cook);
+  \draw[arr] (cook) -- (week);
+\end{tikzpicture}
+\end{center}
+
+% ---------------------------------------------------------------------------
+\section{The weekly brain}
+% ---------------------------------------------------------------------------
+
+This is the only piece of ``smart.'' Keep it deterministic, explainable, and fast on SQLite. No model.
+
+\subsection{Inputs}
+All swipes in the \textbf{current week}, the recipe--ingredient graph, and three constants:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}l l X@{}}
+\toprule
+\texttt{K} & 10 & Size of the ``most liked'' set used to mine ingredients. \\
+\texttt{MIN\_LIKES} & 1 & A recipe must have at least one like to enter that set. \\
+\texttt{COMMON\_AT} & 2 & An ingredient is ``common'' if it appears in $\geq 2$ recipes in that set. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Step 1 --- Popularity}
+For each recipe $r$ with any vote this week:
+
+\[
+\mathrm{likes}(r),\;\mathrm{passes}(r),\quad
+\mathrm{ratio}(r)=\frac{\mathrm{likes}(r)}{\mathrm{likes}(r)+\mathrm{passes}(r)+1}
+\]
+
+\[
+\mathrm{pop}(r)=\mathrm{ratio}(r)\cdot\log\bigl(1+\mathrm{likes}(r)\bigr)
+\]
+
+The extra $+1$ in the ratio keeps a 1--0 recipe from beating a 12--2 recipe. $\log$ rewards consensus without letting one enthusiastic guest dominate a pile-on.
+
+Leaderboard sort: \texttt{likes} desc, then \texttt{ratio} desc, then last-like time desc. Least-liked is the inverse on \texttt{passes}.
+
+\subsection{Step 2 --- Liked set L}
+Take recipes with $\mathrm{likes}\ge\texttt{MIN\_LIKES}$ and $\mathrm{ratio}\ge 0.5$, ordered by $\mathrm{pop}$, cap at $K=10$. If fewer than 3 qualify, relax the ratio floor, then fill by raw likes. If still fewer than 3 liked recipes, the week page says so and refuses to invent a trio.
+
+\subsection{Step 3 --- Common ingredients}
+Let $I(r)$ be the ingredient ids for recipe $r$.
+
+\[
+\mathrm{freq}(i)=\bigl|\{r\in L:i\in I(r)\}\bigr|,\qquad
+\mathrm{common}=\{i:\mathrm{freq}(i)\ge\texttt{COMMON\_AT}\}
+\]
+
+\[
+w(i)=\mathrm{freq}(i)\,/\,|L|
+\]
+
+Show \texttt{common} as chips, sorted by $w(i)$. This is the ``what the house is actually into'' pantry signal --- garlic, lemon, chickpeas, not ``food.''
+
+\subsection{Step 4 --- Score every liked candidate}
+For each $r\in L$:
+
+\[
+\mathrm{overlap}(r)=\sum_{i\in I(r)\cap\mathrm{common}} w(i)
+\]
+
+\[
+\mathrm{extra}(r)=\bigl|I(r)\setminus\mathrm{common}\bigr|
+\]
+
+Normalize $\mathrm{pop}$ and $\mathrm{overlap}$ to $[0,1]$ within $L$. Then:
+
+\[
+\mathrm{score}(r)=0.45\,\widehat{\mathrm{pop}}+0.40\,\widehat{\mathrm{overlap}}+0.15\bigl(1-\widehat{\mathrm{extra}}\bigr)
+\]
+
+Weights are named constants in code so the cook page can later expose sliders. The story they encode: \textbf{popular first}, then \textbf{shop-coherent}, then a small penalty for a long unique ingredient tail.
+
+\subsection{Step 5 --- Pick three}
+Greedy, not a full combinatorial search (the set is tiny, but greedy is easier to explain):
+
+\begin{enumerate}  \item Pick the highest $\mathrm{score}$.
+  \item For each remaining candidate, add a bonus for ingredients already in the growing basket (we want reuse) and a penalty if cuisine and primary protein both match a pick already taken (we do not want three chicken-thigh dinners).
+  \item Repeat until 3, or $L$ is exhausted.
+\end{enumerate}
+
+Each pick stores a reason string built from its top signals, e.g.\ ``\#1 liked this week · shares olive oil, garlic, lemon with the loved set.''
+
+\subsection{Worked sketch}
+Suppose $L$ is carbonara, cacio e pepe, lemon chicken, chickpea pasta, shakshuka. Common ingredients might be \textit{garlic, olive oil, lemon, parsley, eggs}. The trio might land on lemon chicken, chickpea pasta, shakshuka --- high likes, overlapping Mediterranean pantry, distinct proteins. Carbonara and cacio e pepe are both loved but nearly the same dish; the diversity penalty keeps only one pasta.
+
+\callout{What we are not doing}{No collaborative-filtering matrix, no embeddings, no ``users who liked X.'' A house of 3--8 people does not have that data. Explainable counts beat a black box the cook cannot defend at the table.}
+
+% ---------------------------------------------------------------------------
+\section{Data model}
+% ---------------------------------------------------------------------------
+
+SQLite, one file on a Docker volume. WAL mode. Migrations via a tiny numbered SQL folder.
+
+\subsection{Tables}
+
+{\sffamily\bfseries\small guests}\\
+\texttt{id}, \texttt{display\_name} unique, \texttt{is\_host} bool, \texttt{created\_at}
+
+{\sffamily\bfseries\small recipes}\\
+\texttt{id}, \texttt{title}, \texttt{summary}, \texttt{instructions} (markdown), \texttt{image\_path},\\
+\texttt{cook\_time\_min}, \texttt{servings}, \texttt{cuisine}, \texttt{protein} (chicken, beef, fish, veg, pork, other, or empty), \texttt{active} bool
+
+{\sffamily\bfseries\small ingredients}\\
+\texttt{id}, \texttt{name} unique normalized lowercase, \texttt{aisle} (produce, dairy, meat, pantry, spices, other)
+
+{\sffamily\bfseries\small recipe\_ingredients}\\
+\texttt{recipe\_id}, \texttt{ingredient\_id}, \texttt{quantity} numeric, \texttt{unit}, \texttt{optional} bool --- unique on (recipe, ingredient)
+
+{\sffamily\bfseries\small weeks}\\
+\texttt{id}, \texttt{starts\_on} date, \texttt{status} (\texttt{open}|\texttt{locked}|\texttt{archived})
+
+{\sffamily\bfseries\small swipes}\\
+\texttt{id}, \texttt{guest\_id}, \texttt{recipe\_id}, \texttt{week\_id}, \texttt{direction} (\texttt{like}|\texttt{pass}), \texttt{created\_at}\\
+unique (\texttt{guest\_id}, \texttt{recipe\_id}, \texttt{week\_id}) --- a second swipe updates the row (change of mind)
+
+{\sffamily\bfseries\small weekly\_picks}\\
+\texttt{week\_id}, \texttt{recipe\_id}, \texttt{rank} 1--3, \texttt{score}, \texttt{reason}
+
+\subsection{Indexes}
+\texttt{swipes(week\_id, recipe\_id)}, \texttt{swipes(week\_id, guest\_id)}, \texttt{recipe\_ingredients(ingredient\_id)}.
+
+\subsection{Seed pack}
+Ship 40--60 recipes as JSON + images in the image. On first boot, if \texttt{recipes} is empty, import. Images are local files, not hotlinked. Prefer public-domain or house-taken photos. Each recipe needs at least 5 structured ingredients or it is excluded from common-ingredient math.
+
+% ---------------------------------------------------------------------------
+\section{API}
+% ---------------------------------------------------------------------------
+
+JSON, same origin. The Next.js app owns both UI and routes. Cookies: \texttt{guest\_id} httpOnly, \texttt{host\_ok} httpOnly after PIN.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\small}p{2.35in} X@{}}
+\toprule
+\texttt{POST /api/join} & Body \texttt{\{name\}}. Upsert guest, set cookie. \\
+\texttt{GET /api/deck} & Unswiped active recipes for this guest/week, card payload. \\
+\texttt{POST /api/swipe} & \texttt{\{recipeId, direction\}}. Upsert swipe. Returns remaining count. \\
+\texttt{POST /api/swipe/undo} & Reverts last swipe if within 10s. \\
+\texttt{GET /api/board} & Most liked, least liked, voter names. \\
+\texttt{GET /api/week} & Current week, common chips, trio if generated, list. \\
+\texttt{POST /api/week/generate} & Host only. Runs the five steps, writes \texttt{weekly\_picks}. \\
+\texttt{POST /api/week/new} & Host only. Archive current, open next week. \\
+\texttt{GET/POST /api/recipes} & Host catalog. \\
+\texttt{POST /api/cook/pin} & Verify PIN, set \texttt{host\_ok}. \\
+\texttt{GET /api/house} & LAN URL + QR payload for the cook screen. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{0.1in}
+Card payload is enough to render without a second fetch: image URL, title, summary, time, servings, chips, ingredients, instructions. Board and week endpoints are polled every 4s while those pages are open (EventSource later if it matters).
+
+% ---------------------------------------------------------------------------
+\section{Architecture}
+% ---------------------------------------------------------------------------
+
+One process, one container, one volume. Household software, not a platform.
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  node distance=0.42in and 0.35in,
+  phone/.style={draw=rule,fill=card,rounded corners=2pt,inner sep=7pt,align=center,text width=1.2in},
+  srv/.style={draw=terracotta,fill=card,rounded corners=2pt,inner sep=7pt,align=center,text width=1.55in},
+  disk/.style={draw=olive,fill=card,rounded corners=2pt,inner sep=7pt,align=center,text width=1.2in},
+  arr/.style={-{Latex[length=2mm]},thick,ink!70}
+]
+  \node[phone] (p1) {Phone A\\deck};
+  \node[phone,right=of p1] (p2) {Phone B\\deck};
+  \node[phone,right=of p2] (p3) {Cook laptop\\board / week};
+  \node[srv,below=0.55in of p2] (app) {Docker container\\Next.js on :8080\\0.0.0.0};
+  \node[disk,below=0.45in of app] (db) {Volume\\app.db + images};
+  \draw[arr] (p1) -- (app);
+  \draw[arr] (p2) -- (app);
+  \draw[arr] (p3) -- (app);
+  \draw[arr] (app) -- (db);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Stack (v1, locked)}
+\begin{itemize}  \item \textbf{Next.js} (App Router) + TypeScript + Tailwind. One language, one image, first-class mobile layout.
+  \item \textbf{Framer Motion} for the card stack (drag, fly-out, undo).
+  \item \textbf{better-sqlite3} + a thin query module. No Prisma in v1 --- the schema is small and the weekly math is easier as SQL + TypeScript.
+  \item \textbf{zod} on every mutation.
+  \item \textbf{qrcode} on the cook screen.
+  \item \textbf{Docker Compose} with a bind-mounted \texttt{./data} directory.
+\end{itemize}
+
+Why not a separate FastAPI service: the household does not need two runtimes or a CORS story. Why not a native app: a link on the LAN is the whole distribution model.
+
+\subsection{Docker}
+\begin{verbatim}
+# compose
+services:
+  web:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      HOST_PIN: "8472"
+      PORT: "8080"
+    volumes:
+      - ./data:/app/data
+\end{verbatim}
+
+Multi-stage Dockerfile: \texttt{node:22-alpine} build, then a slim runner with \texttt{better-sqlite3} native bindings. \texttt{next start -H 0.0.0.0 -p 8080}. On boot, migrate, seed if empty, then print the container's best-guess LAN URL. The cook page also asks the browser for \texttt{window.location.host} and renders that QR --- more reliable than guessing from inside Docker Desktop on macOS.
+
+\subsection{LAN behavior}
+\begin{itemize}  \item Host machine and guests must share the same Wi-Fi. The link is \texttt{http://<lan-ip>:8080}.
+  \item On macOS, Docker publishes to the Mac; guests use the Mac's LAN IP, not the container IP. Document this on the cook screen.
+  \item No TLS in v1. It is a house HTTP service. Do not port-forward on the router.
+  \item Optional allowlist: reject non-private client addresses (RFC1918 plus localhost).
+\end{itemize}
+
+\subsection{Security posture}
+LAN-only, PIN on write routes for catalog and week generation, httpOnly cookies, no secrets in git. Recipe images and the SQLite file live in \texttt{./data}, which is gitignored. This is not a hardened public app.
+
+% ---------------------------------------------------------------------------
+\section{UI system}
+% ---------------------------------------------------------------------------
+
+Warm paper, not startup purple. The deck should feel like a printed recipe card, not a dating app clone --- we steal the gesture, not the chrome.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Cream \texttt{\#F6F0E6} & Page & House lighting, not OLED black. \\
+Ink \texttt{\#2A241F} & Type & Body and titles. \\
+Terracotta \texttt{\#C24B2A} & Like / primary & Right-swipe accent, section rules. \\
+Olive \texttt{\#5A6B45} & Pass / secondary & Left-swipe, chips, links. \\
+Gold \texttt{\#C4A05A} & Week rank & \#1 / \#2 / \#3 marks only. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Type: a grotesque for UI (system sans) and a serif for recipe titles on the card. Big photo, short title, recipe text at 16px minimum. Like/pass targets are at least 48px. If the guest prefers reduced motion, buttons still work and the fly-out becomes a fade.
+
+% ---------------------------------------------------------------------------
+\section{Build plan}
+% ---------------------------------------------------------------------------
+
+Four phases. Each phase is shippable on the LAN by itself.
+
+\subsection{Phase 1 --- Deck that works}
+Join + cookie, seed 40 recipes, card UI, swipe/buttons/undo, SQLite swipes, Docker compose. Exit: two phones can vote.
+
+\subsection{Phase 2 --- Board}
+Live most/least liked, voter names, change-of-mind updates the rank. Exit: the cook can point at a screen and say ``we hate meatloaf.''
+
+\subsection{Phase 3 --- Weekly trio}
+Implement the five steps, persist picks, common-ingredient chips, merged shopping list, new-week archive. Exit: a Saturday shop from one list.
+
+\subsection{Phase 4 --- House polish}
+Cook PIN and catalog CRUD, QR/URL splash, aisle-sorted list, empty/error states, image fallbacks, allowlist, a printed-looking \texttt{/week} view.
+
+\subsection{Suggested module map}
+Keep files small. No source file over 500 lines.
+
+\begin{itemize}  \item \texttt{src/app/(guest)/deck|board|week}
+  \item \texttt{src/app/cook/...}
+  \item \texttt{src/app/api/...}
+  \item \texttt{src/lib/db.ts} --- open + migrate
+  \item \texttt{src/lib/swipe.ts}
+  \item \texttt{src/lib/week-plan.ts} --- the five steps, unit-tested
+  \item \texttt{src/lib/shopping-list.ts}
+  \item \texttt{src/components/RecipeCard.tsx}
+  \item \texttt{data/seed/recipes.json}
+\end{itemize}
+
+Test \texttt{week-plan.ts} with a fixture house of 4 guests and 12 recipes. Assert common ingredients, trio size, diversity penalty, and the ``fewer than 3 likes'' refusal.
+
+% ---------------------------------------------------------------------------
+\section{Risks and decisions already made}
+% ---------------------------------------------------------------------------
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\sffamily\bfseries}p{1.55in} X@{}}
+\toprule
+Recipe rights & We write or adapt a house pack. No scraping. Images we own or that are clearly free. \\
+Identity & First name + cookie. Good enough for a house. PIN only for cook writes. \\
+Repeat votes & One row per guest/recipe/week; last write wins. \\
+Mac Docker IP & Cook screen uses the browser host, not container networking guesses. \\
+Smartness & Deterministic scores, stored reasons. Revisit ML only if the house outgrows $K=10$. \\
+Offline guests & If someone leaves Wi-Fi mid-swipe, the mutation fails visibly; no local vote queue in v1. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------------
+\section{Open questions for the first build}
+% ---------------------------------------------------------------------------
+
+These do not block Phase 1. Answer them before Phase 3 if possible.
+
+\begin{enumerate}  \item Week boundary: calendar Monday, or whenever the cook taps New week?
+  \item Servings: scale the shopping list to headcount, or leave recipes as written?
+  \item Allergies: a hard exclude list on the cook page, or handle socially?
+  \item Recipe source of truth: only the seed pack, or can guests paste a recipe in v1.1?
+\end{enumerate}
+
+\vspace{0.25in}
+\callout{Build order when we start}{Stand up Next.js + SQLite + Compose. Seed the pack. Ship the deck. Then the board. Then \texttt{week-plan.ts}. The product is real the moment two people in the house can fight about dinner with their thumbs instead of a group chat.}
+
+\end{document}

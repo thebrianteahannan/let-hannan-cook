@@ -1,0 +1,10 @@
+node_modules
+.next
+data/*.db
+data/*.db-*
+data/runtime
+.git
+*.pdf
+*.tex
+*.log
+.DS_Store

@@ -1,0 +1,81 @@
+export const DRINK_CATEGORIES = ["All", "soda", "juice", "coffee", "tea", "milk", "energy", "other"];
+
+function cat(category: string, names: string[]) {
+  return names.map((name) => ({ name, category }));
+}
+
+export const DRINKS: { name: string; category: string }[] = [
+  ...cat("soda", [
+    "Coca-Cola", "Diet Coke", "Coke Zero", "Cherry Coke", "Vanilla Coke", "Pepsi", "Diet Pepsi", "Pepsi Zero",
+    "Sprite", "Sprite Zero", "7UP", "Diet 7UP", "Dr Pepper", "Diet Dr Pepper", "root beer", "Barq's",
+    "A&W Root Beer", "Mug Root Beer", "ginger ale", "Canada Dry", "Schweppes ginger ale", "orange soda",
+    "Sunkist", "Fanta", "Fanta Orange", "Fanta Grape", "grape soda", "cream soda", "A&W Cream Soda",
+    "Mountain Dew", "Diet Mountain Dew", "Baja Blast", "Code Red", "seltzer", "sparkling water", "LaCroix",
+    "LaCroix Lime", "LaCroix Pamplemousse", "Bubly", "Spindrift", "Polar seltzer", "Perrier", "San Pellegrino",
+    "tonic water", "club soda", "soda water", "Fresca", "Squirt", "Mello Yello", "Sierra Mist", "Starry",
+    "Pibb Xtra", "Mr. Pibb", "RC Cola", "Diet Rite", "Tab", "Moxie", "Vernors", "Birch beer",
+    "cream soda vanilla", "orange Crush", "grape Crush", "strawberry soda", "pineapple soda", "Jarritos",
+    "Jarritos Mandarin", "Mexican Coke", "Inca Kola", "Irn-Bru", "Tizer", "Ramune", "Melon soda",
+    "Olipop", "Poppi", "Zevia", "GuS soda", "Boylan", "Virgil's", "Jones Soda", "Faygo",
+  ]),
+  ...cat("juice", [
+    "orange juice", "apple juice", "grape juice", "cranberry juice", "pineapple juice", "lemonade", "limeade",
+    "apple cider", "tomato juice", "V8", "V8 Splash", "lemonade iced tea", "horchata", "agua fresca",
+    "coconut water", "grapefruit juice", "pomegranate juice", "cherry juice", "cran-apple", "cran-grape",
+    "Mott's apple juice", "Simply Orange", "Tropicana", "Minute Maid", "Florida's Natural", "Ocean Spray",
+    "Welch's grape juice", "Capri Sun", "juice box", "Honest Kids", "apple & eve",
+    "orange mango juice", "peach nectar", "pear juice", "carrot juice", "beet juice", "green juice",
+    "celery juice", "aloe juice", "guava nectar", "mango nectar", "passion fruit juice", "lychee juice",
+    "watermelon juice", "lemonade pink", "Arnold Palmer", "half and half tea lemonade", "lime juice",
+    "lemon juice", "tamarind agua fresca", "jamaica agua fresca", "pineapple agua fresca",
+  ]),
+  ...cat("coffee", [
+    "drip coffee", "iced coffee", "cold brew", "latte", "cappuccino", "espresso", "americano", "mocha",
+    "macchiato", "flat white", "decaf coffee", "cortado", "gibraltar", "affogato", "red eye", "black eye",
+    "cafe au lait", "vienna coffee", "irish coffee style", "frappe", "frappuccino", "caramel frappuccino",
+    "pumpkin spice latte", "vanilla latte", "hazelnut coffee", "french vanilla coffee", "dark roast",
+    "light roast", "medium roast", "pour over", "french press", "aeropress", "drip iced", "nitro cold brew",
+    "espresso tonic", "brown sugar shaken espresso", "chai latte", "dirty chai", "matcha latte",
+    "london fog", "coffee with cream", "coffee with milk", "black coffee", "sweet iced coffee",
+    "Vietnamese coffee", "cafe de olla", "Greek frappé", "instant coffee", "Folgers", "Maxwell House",
+    "Starbucks Pike", "Dunkin coffee", "Nespresso",
+  ]),
+  ...cat("tea", [
+    "black tea", "green tea", "iced tea", "sweet tea", "chai", "Earl Grey", "herbal tea", "peppermint tea",
+    "chamomile tea", "matcha", "Thai iced tea", "English Breakfast", "Irish Breakfast", "Darjeeling",
+    "oolong", "white tea", "jasmine tea", "jasmine green tea", "sencha", "genmaicha", "hojicha",
+    "pu-erh", "rooibos", "hibiscus tea", "lemon tea", "peach tea", "raspberry tea", "Arnold Palmer tea",
+    "unsweet iced tea", "half sweet tea", "boba milk tea", "bubble tea", "taro milk tea", "thai tea",
+    "milk tea", "honey ginger tea", "ginger tea", "lemon ginger tea", "tulsi tea", "yerba mate",
+    "guayusa", "barley tea", "barley iced tea", "chrysanthemum tea", "osmanthus tea", "lavender tea",
+    "sleep tea", "Constant Comment", "Lipton iced tea", "Brisk", "Snapple tea", "gold peak tea",
+    "pure leaf tea", "Arizona iced tea", "Arizona green tea",
+  ]),
+  ...cat("milk", [
+    "whole milk", "2% milk", "skim milk", "chocolate milk", "strawberry milk", "oat milk", "almond milk",
+    "soy milk", "hot chocolate", "milkshake", "coconut milk drink", "rice milk", "pea milk", "hemp milk",
+    "cashew milk", "macadamia milk", "lactose free milk", "Fairlife", "A2 milk", "raw style milk",
+    "eggnog", "horchata milk", "banana milk", "vanilla milk", "malted milk", "Ovaltine", "Nesquik",
+    "chocolate Nesquik", "strawberry Nesquik", "protein milk", "Fairlife chocolate", "kefir",
+    "drinkable yogurt", "lassi", "mango lassi", "buttermilk drink", "hot cocoa packet", "Swiss Miss",
+    "white hot chocolate", "peppermint mocha milk",
+  ]),
+  ...cat("energy", [
+    "Red Bull", "sugar free Red Bull", "Monster", "Monster Zero", "Rockstar", "Bang", "Celsius",
+    "Celsius Peach", "Alani Nu", "Reign", "NOS", "Full Throttle", "AMP", "Venom", "5-hour Energy",
+    "Ghost energy", "C4 energy", "Prime energy", "G Fuel", "Mountain Dew Kickstart", "Java Monster",
+    "Starbucks Doubleshot", "espresso energy", "yerba mate can", "Guayaki", "Zoa", "Bloom energy",
+  ]),
+  ...cat("other", [
+    "water", "tap water", "filtered water", "bottled water", "Dasani", "Aquafina", "Fiji", "Evian",
+    "smartwater", "LifeWtr", "topo chico", "Gatorade", "Gatorade Zero", "Powerade", "Powerade Zero",
+    "Vitaminwater", "Vitaminwater Zero", "Propel", "BodyArmor", "Pedialyte", "coconut sports drink",
+    "smoothie", "protein shake", "Premier Protein", "Ensure", "Boost", "Orgain", "Italian soda",
+    "Shirley Temple", "root beer float", "cream soda float", "egg cream", "kombucha", "GT's kombucha",
+    "Health-Ade", "shrub drink", "switchel", "kvass", "kefir water", "aloe drink",
+    "aloe vera juice", "chia drink", "rice horchata", "aguas frescas", "tamarindo",
+    "jamaica", "pineapple agua", "Coconut smoothie", "breakfast smoothie", "green smoothie",
+    "protein smoothie", "meal replacement shake", "SlimFast", "Soylent", "Huel", "chocolate protein shake",
+    "vanilla protein shake", "electrolyte water", "Liquid I.V. drink", "LMNT drink", "Nuun water",
+  ]),
+];

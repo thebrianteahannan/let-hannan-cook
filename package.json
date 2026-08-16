@@ -1,0 +1,29 @@
+{
+  "name": "let-hannan-cook",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p 8080",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 8080",
+    "test": "tsx --test src/lib/week-plan.test.ts src/lib/pantry.test.ts src/lib/pantry-search.test.ts src/lib/shopping.test.ts src/lib/recipe-cues.test.ts src/lib/cook-along.test.ts src/lib/photo-fit.test.ts src/lib/source-parse.test.ts src/lib/birthday.test.ts src/lib/lan-share-ip.test.ts src/lib/household.test.ts src/lib/receipts.test.ts src/lib/copyright-review.test.ts src/lib/allergies.test.ts src/lib/cooked-stars.test.ts src/lib/home-supplies.test.ts src/lib/cooked-suggest.test.ts src/lib/vote-mode.test.ts src/lib/meal-check.test.ts src/lib/cook-week.test.ts src/lib/recipe-variants.test.ts src/lib/eat-style.test.ts src/lib/sauce-photo.test.ts src/lib/taste-profile.test.ts"
+  },
+  "dependencies": {
+    "framer-motion": "^12.23.12",
+    "next": "^15.4.6",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.17.1",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.9",
+    "@types/react-dom": "^19.1.7",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.2"
+  }
+}
