@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { cookAlongScript, cookAlongTotal, formatCookClock, LONG_WAIT_SEC, type CookBeat } from "@/lib/cook-along";
+import { overviewLines, speakBeat, speakCook, speakCookAll, stopCookSpeech } from "@/lib/cook-speech";
 import type { RecipeCard } from "@/lib/types";
 
 const SAVE = "lhc-cook-along";
@@ -35,26 +36,6 @@ function loadSaved(recipeId: number): Saved | null {
   }
 }
 
-function speak(text: string) {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const run = () => {
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 0.95;
-    const en = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("en"));
-    if (en) utter.voice = en;
-    window.speechSynthesis.speak(utter);
-  };
-  if (window.speechSynthesis.getVoices().length) run();
-  else window.speechSynthesis.addEventListener("voiceschanged", run, { once: true });
-}
-
-function speakText(beat: CookBeat) {
-  if (beat.kind === "wait") return `This is a wait. ${beat.line}`;
-  if (beat.detail && beat.detail !== beat.line) return `${beat.line} ${beat.detail}`;
-  return beat.line;
-}
-
 export function CookAlong({ recipe, onClose }: { recipe: RecipeCard; onClose: () => void }) {
   const beats = useMemo(
     () => cookAlongScript(recipe.instructions, recipe.ingredients, recipe.sourceUrl),
@@ -70,6 +51,7 @@ export function CookAlong({ recipe, onClose }: { recipe: RecipeCard; onClose: ()
   const [finished, setFinished] = useState(!beats.length);
   const [cooked, setCooked] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [overview, setOverview] = useState(false);
   const beat = beats[index];
   const total = cookAlongTotal(beats);
   const prev = beats[index - 1];
@@ -95,7 +77,7 @@ export function CookAlong({ recipe, onClose }: { recipe: RecipeCard; onClose: ()
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("visibilitychange", onVis);
       void lock?.release();
-      window.speechSynthesis?.cancel();
+      stopCookSpeech();
     };
   }, []);
 
@@ -111,12 +93,37 @@ export function CookAlong({ recipe, onClose }: { recipe: RecipeCard; onClose: ()
   }, [recipe.id, index, clock, paused, voice, armed, finished, beats.length]);
 
   useEffect(() => {
+    if (overview) return;
     if (!voice || finished || !beat) {
-      window.speechSynthesis?.cancel();
+      stopCookSpeech();
       return;
     }
-    speak(speakText(beat));
-  }, [index, voice, finished, beat]);
+    return speakCook(speakBeat(beat));
+  }, [index, voice, finished, beat, overview]);
+
+  useEffect(() => {
+    if (!overview || !beats.length) return;
+    setPaused(true);
+    return speakCookAll(
+      overviewLines(beats),
+      (i) => {
+        const row = beats[i];
+        if (!row) return;
+        setIndex(i);
+        setClock({ left: row.seconds, over: 0 });
+        setArmed(true);
+        setFinished(false);
+      },
+      () => {
+        const row = beats[0];
+        setOverview(false);
+        setIndex(0);
+        setClock({ left: row?.seconds || 0, over: 0 });
+        setArmed(true);
+        setPaused(true);
+      },
+    );
+  }, [overview, beats]);
 
   useEffect(() => {
     if (paused || finished || !armed || !beat) return;
@@ -127,11 +134,12 @@ export function CookAlong({ recipe, onClose }: { recipe: RecipeCard; onClose: ()
   }, [paused, finished, armed, beat, index]);
 
   function go(nextIndex: number) {
+    setOverview(false);
     if (nextIndex < 0) return;
     if (nextIndex >= beats.length) {
       setFinished(true);
       sessionStorage.removeItem(SAVE);
-      window.speechSynthesis?.cancel();
+      stopCookSpeech();
       return;
     }
     const row = beats[nextIndex];
@@ -141,7 +149,20 @@ export function CookAlong({ recipe, onClose }: { recipe: RecipeCard; onClose: ()
     setPaused(false);
   }
 
+  function startOverview() {
+    const row = beats[0];
+    if (!row) return;
+    setFinished(false);
+    setIndex(0);
+    setClock({ left: row.seconds, over: 0 });
+    setArmed(true);
+    setPaused(true);
+    setVoice(true);
+    setOverview(true);
+  }
+
   function startOver() {
+    setOverview(false);
     const row = beats[0];
     setFinished(!row);
     setIndex(0);
@@ -181,6 +202,15 @@ export function CookAlong({ recipe, onClose }: { recipe: RecipeCard; onClose: ()
           >
             {voice ? "Voice on" : "Voice off"}
           </button>
+          {beats.length ? (
+            <button
+              type="button"
+              onClick={() => (overview ? setOverview(false) : startOverview())}
+              className={`h-10 flex-1 rounded-xl text-sm font-semibold ${overview ? "bg-terracotta text-white" : "border border-rule bg-card"}`}
+            >
+              {overview ? "Stop" : "Overview"}
+            </button>
+          ) : null}
         </div>
         <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-terracotta">Now cooking</p>
         <h2 className="font-serif text-3xl">{recipe.title}</h2>
@@ -221,7 +251,12 @@ export function CookAlong({ recipe, onClose }: { recipe: RecipeCard; onClose: ()
             {beat.detail !== beat.line ? <p className="mt-2 text-base">{beat.detail}</p> : null}
             {next ? <p className="mt-3 text-sm text-muted">Next: {next.line}</p> : null}
             <div className="mt-6 rounded-2xl border border-rule bg-card px-4 py-5 text-center">
-              {!armed ? (
+              {overview ? (
+                <>
+                  <p className="font-serif text-3xl">Hearing the whole method</p>
+                  <p className="mt-2 text-sm text-muted">No clocks. It walks every step, then you can cook it for real.</p>
+                </>
+              ) : !armed ? (
                 <>
                   <p className="font-serif text-5xl">{formatCookClock(beat.seconds)}</p>
                   <p className="mt-2 text-sm text-muted">A long wait. Start the timer, or skip ahead and come back.</p>

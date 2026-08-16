@@ -105,7 +105,7 @@ const RULES: Rule[] = [
   { test: /\bmilk\b/, price: 3.28, packQty: 16, packUnit: "cup" },
   { test: /\beggs?\b/, price: 3.28, packQty: 12, packUnit: "whole" },
   { test: /\bbutter\b/, price: 4.28, packQty: 1, packUnit: "lb" },
-  { test: /yogurt/, price: 0.98, packQty: 1, packUnit: "whole" },
+  { test: /yogurt|yoghurt|matsoni|matsun|kefir|labneh|skyr/, price: 2.48, packQty: 500, packUnit: "ml" },
   { test: /olive oil|vegetable oil|canola/, price: 6.48, packQty: 1, packUnit: "bottle" },
   { test: /soy sauce|worcestershire|hot sauce|ketchup|mustard|mayo/, price: 2.28, packQty: 1, packUnit: "bottle" },
   { test: /\brice\b/, price: 2.48, packQty: 2, packUnit: "lb" },
@@ -134,7 +134,9 @@ function family(unit: string) {
   if (["g", "gram"].includes(u)) return "g";
   if (["kg"].includes(u)) return "kg";
   if (["cup"].includes(u)) return "cup";
-  if (["tbsp", "tablespoon"].includes(u)) return "tbsp";
+  if (["ml", "milliliter", "millilitre"].includes(u)) return "ml";
+  if (["l", "liter", "litre"].includes(u)) return "l";
+  if (["tbsp", "tablespoon", "tbs"].includes(u)) return "tbsp";
   if (["tsp", "teaspoon"].includes(u)) return "tsp";
   if (["jar", "bottle", "pack", "bunch", "can", "head", "bulb"].includes(u)) return u;
   return "count";
@@ -152,6 +154,13 @@ function asUnit(qty: number, unit: string, want: string): number | null {
   if (from === "kg" && to === "lb") return qty * 2.205;
   if (from === "cup" && to === "oz") return qty * 8;
   if (from === "oz" && to === "cup") return qty / 8;
+  if (from === "ml" && to === "ml") return qty;
+  if (from === "l" && to === "ml") return qty * 1000;
+  if (from === "cup" && to === "ml") return qty * 240;
+  if (from === "g" && to === "ml") return qty;
+  if (from === "ml" && to === "cup") return qty / 240;
+  if (from === "l" && to === "cup") return (qty * 1000) / 240;
+  if (from === "ml" && to === "oz") return qty / 29.57;
   if (from === "tbsp" && to === "cup") return qty / 16;
   if (from === "tsp" && to === "cup") return qty / 48;
   if (from === "clove" && to === "count") return qty;
@@ -169,8 +178,10 @@ function packsFor(qty: number, unit: string, rule: Rule) {
     return 1;
   }
   const raw = need / rule.packQty;
-  if (rule.packUnit === "lb" || rule.packUnit === "oz" || rule.packUnit === "cup") return Math.max(raw, 0.25);
-  return Math.max(1, Math.ceil(raw - 1e-9));
+  if (rule.packUnit === "lb" || rule.packUnit === "oz" || rule.packUnit === "cup" || rule.packUnit === "ml") return Math.max(raw, 0.25);
+  const measured = ["g", "kg", "ml", "l", "oz", "lb", "cup"].includes(family(unit));
+  if (measured) return 1;
+  return Math.min(8, Math.max(1, Math.ceil(raw - 1e-9)));
 }
 
 function ruleFor(name: string, aisle: string): Rule {
@@ -180,7 +191,26 @@ function ruleFor(name: string, aisle: string): Rule {
   return { test: /.*/, price: AISLE_FALLBACK[aisle] || 1.98, packQty: 1, packUnit: "count" };
 }
 
+const HOUSE = new Map<string, number>();
+
+export function setHousePrices(rows: { name: string; price: number }[]) {
+  HOUSE.clear();
+  for (const row of rows) {
+    const key = norm(row.name);
+    if (key && row.price > 0) HOUSE.set(key, money(row.price));
+  }
+}
+
+export function housePrice(name: string) {
+  return HOUSE.get(norm(name)) ?? null;
+}
+
 export function estimateLine(item: ShopNeed, storeId?: ShopStoreTotal["id"], paid: PaidHit[] = []) {
+  const over = housePrice(item.name);
+  if (over != null) {
+    const mult = SHOP_STORES.find((store) => store.id === storeId)?.mult ?? 1;
+    return money(over * mult);
+  }
   const paidPrice = paid.length ? paidAmount(item.name, storeId, paid) : null;
   if (paidPrice != null) return paidPrice;
   const rule = ruleFor(item.name, item.aisle);
@@ -226,7 +256,8 @@ export function estimateIngredientMoney(
 ): IngredientMoney {
   if (ing.optional || SKIP_COST.has(norm(ing.name))) return { name: ing.name, cost: 0, paid: false };
   const hit = paid.length ? paidAmount(ing.name, undefined, paid) : null;
-  return { name: ing.name, cost: money(estimateLine(ing, undefined, paid)), paid: hit != null };
+  const over = housePrice(ing.name);
+  return { name: ing.name, cost: money(estimateLine(ing, undefined, paid)), paid: over == null && hit != null };
 }
 
 export function estimateRecipeLines(

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { clearHostCookie, setGuestCookie } from "@/lib/auth";
+import { clearHostCookie, hostPin, setGuestCookie } from "@/lib/auth";
 import { jsonError } from "@/lib/http";
 import { listHousePeople, loginPerson } from "@/lib/people";
 
@@ -10,7 +10,7 @@ const bodySchema = z.object({
 
 export async function GET() {
   try {
-    return Response.json({ people: listHousePeople() });
+    return Response.json({ people: listHousePeople(), adminPinLength: hostPin().replace(/\D/g, "").length || hostPin().length });
   } catch (error) {
     return jsonError(error);
   }

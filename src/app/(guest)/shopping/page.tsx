@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { RecipePhoto } from "@/components/RecipePhoto";
 import { PageLoading } from "@/components/PageLoading";
 import { formatQty } from "@/lib/format";
-import { estimateLine, estimateStores, formatShopDollars, formatShopMoney, SHOP_STORES, type PaidHit } from "@/lib/shop-prices";
+import { estimateLine, estimateStores, formatShopDollars, formatShopMoney, setHousePrices, SHOP_STORES, type PaidHit } from "@/lib/shop-prices";
 import type { ShopCatalogItem, ShopLine } from "@/lib/types";
 
 const STORE_SHORT: Record<(typeof SHOP_STORES)[number]["id"], string> = {
@@ -48,6 +48,7 @@ export default function ShoppingPage() {
     setItems(data.items || []);
     setCatalog(data.catalog || []);
     setPaid(data.paid || []);
+    setHousePrices(data.house || []);
     setCanAdd(Boolean(data.canAdd));
   }
 
@@ -79,6 +80,7 @@ export default function ShoppingPage() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not update the list");
     setItems(data.items || []);
+    setHousePrices(data.house || []);
     if (typeof data.canAdd === "boolean") setCanAdd(data.canAdd);
   }
 

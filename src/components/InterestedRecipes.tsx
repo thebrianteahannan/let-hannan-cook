@@ -82,7 +82,7 @@ export function InterestedRecipes({
                             Skip for {row.allergy.person} — allergic to {row.allergy.allergen}
                           </p>
                         ) : null}
-                        {row.missing.length ? (
+                        {(row.missing || []).length ? (
                           <p className="text-xs text-pass">Missing: {row.missing.join(", ")}</p>
                         ) : (
                           <p className="text-xs text-olive">You have everything in the latest pantry</p>
@@ -116,8 +116,8 @@ export function InterestedRecipes({
         recipe={open}
         match={{
           have: [],
-          missing: open.missing,
-          canMake: open.missing.length === 0,
+          missing: open.missing || [],
+          canMake: !(open.missing || []).length,
           cookCost: open.cookCost,
           shopCost: open.shopCost,
           bring: open.bring,

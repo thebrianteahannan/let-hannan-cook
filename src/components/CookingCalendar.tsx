@@ -2,8 +2,39 @@
 
 import { useState } from "react";
 import { RecipePhoto } from "@/components/RecipePhoto";
-import { thisWeekDays } from "@/lib/cook-week";
+import { pastDays, upcomingDays, type WeekDay } from "@/lib/cook-week";
 import type { InterestedEntry } from "@/lib/types";
+
+function DayChip({
+  day,
+  recipes,
+  open,
+  onOpen,
+}: {
+  day: WeekDay;
+  recipes: InterestedEntry[];
+  open: string | null;
+  onOpen: (date: string) => void;
+}) {
+  const rows = recipes.filter((row) => row.cookOn === day.date);
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(day.date)}
+      className={`flex min-w-[3.4rem] flex-1 flex-col items-center rounded-xl border px-1 py-2 ${
+        open === day.date ? "border-olive bg-olive text-white" : day.today ? "border-olive bg-card" : "border-rule bg-card"
+      }`}
+    >
+      <span className={`text-[10px] font-semibold uppercase tracking-wide ${open === day.date ? "text-white" : "text-olive"}`}>
+        {day.short}
+      </span>
+      <span className="font-serif text-xl leading-none">{day.day}</span>
+      <span className={`mt-1 text-[10px] ${open === day.date ? "text-white/80" : "text-muted"}`}>
+        {rows.length ? `${rows.length}` : "—"}
+      </span>
+    </button>
+  );
+}
 
 export function CookingCalendar({
   recipes,
@@ -12,48 +43,55 @@ export function CookingCalendar({
   recipes: InterestedEntry[];
   onAssign: (id: number, snapshotId: number | null, cookOn: string | null) => void;
 }) {
-  const days = thisWeekDays();
-  const [open, setOpen] = useState<string | null>(null);
+  const ahead = upcomingDays();
+  const earlier = pastDays();
+  const [history, setHistory] = useState(false);
+  const [open, setOpen] = useState<string | null>(ahead[0]?.date || null);
+  const days = history ? [...earlier, ...ahead] : ahead;
   const picked = days.find((row) => row.date === open);
+  const onDay = recipes.filter((row) => row.cookOn === picked?.date);
 
   return (
     <section className="mt-5">
-      <p className="text-sm text-muted">This week. Tap a day, then pick a dish from Cooking.</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {days.map((day) => {
-          const rows = recipes.filter((row) => row.cookOn === day.date);
-          return (
-            <button
-              key={day.date}
-              type="button"
-              onClick={() => setOpen(day.date === open ? null : day.date)}
-              className={`rounded-xl border p-3 text-left ${
-                open === day.date ? "border-olive bg-olive/10" : day.today ? "border-olive bg-card" : "border-rule bg-card"
-              }`}
-            >
-              <p className="text-xs font-semibold uppercase tracking-wide text-olive">
-                {day.label}
-                {day.today ? " · today" : ""}
-              </p>
-              <p className="font-serif text-2xl leading-tight">{day.day}</p>
-              {rows.length ? (
-                <ul className="mt-2 space-y-1">
-                  {rows.map((row) => (
-                    <li key={`${row.snapshotId || "none"}-${row.id}`} className="truncate text-sm">
-                      {row.title}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-xs text-muted">Nothing planned</p>
-              )}
-            </button>
-          );
-        })}
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-muted">Today through the next 7 days. Tap a day, then pick a dish.</p>
+        <button
+          type="button"
+          onClick={() => setHistory((on) => !on)}
+          aria-pressed={history}
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+            history ? "bg-olive text-white" : "border border-rule text-muted"
+          }`}
+        >
+          {history ? "Hide earlier" : "Earlier days"}
+        </button>
+      </div>
+      <div className="mt-3 flex gap-1 overflow-x-auto pb-1">
+        {days.map((day) => (
+          <DayChip
+            key={day.date}
+            day={day}
+            recipes={recipes}
+            open={open}
+            onOpen={(date) => setOpen(date === open ? null : date)}
+          />
+        ))}
       </div>
       {picked ? (
         <div className="mt-4 rounded-2xl border border-rule bg-card p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-olive">Add to {picked.label}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-olive">
+            {picked.today ? "Today" : picked.label} {picked.day}
+          </p>
+          {onDay.length ? (
+            <ul className="mt-2 space-y-1 text-sm">
+              {onDay.map((row) => (
+                <li key={`${row.snapshotId || "none"}-${row.id}`}>{row.title}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">Nothing planned</p>
+          )}
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-olive">Add a dish</p>
           {!recipes.length ? (
             <p className="mt-2 text-sm text-muted">Mark something Cooking first.</p>
           ) : (

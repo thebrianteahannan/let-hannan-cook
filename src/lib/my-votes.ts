@@ -12,7 +12,19 @@ export type MyVote = {
   direction: Direction;
 };
 
-const KINDS = new Set<VoteKind>(["recipes", "foods", "snacks", "cuisines", "drinks", "desserts", "sauces"]);
+export const VOTE_KINDS: VoteKind[] = ["recipes", "foods", "snacks", "cuisines", "drinks", "desserts", "sauces"];
+
+export const VOTE_KIND_LABEL: Record<VoteKind, string> = {
+  recipes: "Recipes",
+  foods: "Foods",
+  snacks: "Snacks",
+  cuisines: "Cuisines",
+  drinks: "Drinks",
+  desserts: "Desserts",
+  sauces: "Sauces",
+};
+
+const KINDS = new Set<VoteKind>(VOTE_KINDS);
 
 export function isVoteKind(value: string): value is VoteKind {
   return KINDS.has(value as VoteKind);
@@ -90,4 +102,14 @@ export function listMyVotes(guestId: number, kind: VoteKind, mode = "all"): MyVo
        ORDER BY s.created_at DESC`,
     )
     .all(guestId) as MyVote[];
+}
+
+export type LikeGroup = { kind: VoteKind; label: string; items: MyVote[] };
+
+export function listMyLikes(guestId: number): LikeGroup[] {
+  return VOTE_KINDS.map((kind) => ({
+    kind,
+    label: VOTE_KIND_LABEL[kind],
+    items: listMyVotes(guestId, kind).filter((row) => row.direction === "like").slice(0, 16),
+  })).filter((row) => row.items.length);
 }

@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { ensureHousePrices } from "@/lib/price-overrides";
 import type { ReceiptLine } from "@/lib/receipt-vision";
 import { paidMatch, storeIdFromLabel } from "@/lib/shop-prices";
 
@@ -24,6 +25,7 @@ export function invalidatePaidPrices() {
 }
 
 export function listPaidPrices(): PaidHit[] {
+  ensureHousePrices();
   if (paidCache) return paidCache;
   paidCache = getDb()
     .prepare(

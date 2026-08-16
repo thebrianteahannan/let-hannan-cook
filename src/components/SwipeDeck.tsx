@@ -13,7 +13,7 @@ export function SwipeDeck<T extends { id: number } = Card>({
   undoUrl = "/api/swipe/undo",
   reload,
   emptyTitle = "You're caught up for this week.",
-  emptyHref = "/board",
+  emptyHref = "/deck?view=board",
   emptyLink = "Check the leaderboards",
   dragClass = "recipe-drag",
 }: {

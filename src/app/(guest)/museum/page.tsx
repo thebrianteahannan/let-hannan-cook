@@ -22,6 +22,7 @@ export default function MuseumPage() {
   const [highlight, setHighlight] = useState(-1);
   const [detail, setDetail] = useState<MuseumEntry | null>(null);
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
   const [want, setWant] = useState<Set<number>>(new Set());
   const [canMark, setCanMark] = useState(false);
   const [all, setAll] = useState(true);
@@ -87,8 +88,28 @@ export default function MuseumPage() {
       .slice(0, 8);
   }, [catalog, draft, recipes]);
 
+  async function suggestRecipe(name: string) {
+    setError("");
+    setNote("");
+    const res = await fetch("/api/suggestions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "recipe", name }),
+    });
+    if (res.status === 401) {
+      router.replace("/");
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not suggest");
+    setDraft("");
+    setHighlight(-1);
+    setNote("Suggested. An admin will decide whether to add it.");
+  }
+
   async function addRecipe(id: number) {
     setError("");
+    setNote("");
     const res = await fetch("/api/museum", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -221,17 +242,24 @@ export default function MuseumPage() {
 
   function onAdd(e: FormEvent) {
     e.preventDefault();
-    const pick = highlight >= 0 && suggestions[highlight] ? suggestions[highlight] : suggestions[0];
+    const needle = draft.trim();
+    if (!needle) return;
+    if (!suggestions.length || highlight === suggestions.length) {
+      void suggestRecipe(needle).catch((err) => setError(err instanceof Error ? err.message : "Could not suggest"));
+      return;
+    }
+    const pick = highlight >= 0 ? suggestions[highlight] : suggestions[0];
     if (pick) void addRecipe(pick.id).catch((err) => setError(err instanceof Error ? err.message : "Could not add"));
   }
 
   function onDraftKey(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "ArrowDown" && suggestions.length) {
+    const choices = suggestions.length + (draft.trim() ? 1 : 0);
+    if (e.key === "ArrowDown" && choices) {
       e.preventDefault();
-      setHighlight((h) => (h + 1) % suggestions.length);
-    } else if (e.key === "ArrowUp" && suggestions.length) {
+      setHighlight((h) => (h + 1) % choices);
+    } else if (e.key === "ArrowUp" && choices) {
       e.preventDefault();
-      setHighlight((h) => (h <= 0 ? suggestions.length - 1 : h - 1));
+      setHighlight((h) => (h <= 0 ? choices - 1 : h - 1));
     } else if (e.key === "Escape") {
       setHighlight(-1);
     }
@@ -296,13 +324,14 @@ export default function MuseumPage() {
             onChange={(e) => {
               setDraft(e.target.value);
               setHighlight(-1);
+              setNote("");
             }}
             onKeyDown={onDraftKey}
             placeholder="Search the house recipes"
             autoComplete="off"
             className="h-11 w-full rounded-xl border border-rule bg-card px-3 text-sm"
           />
-          {suggestions.length ? (
+          {draft.trim() ? (
             <ul className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-rule bg-card shadow-sm">
               {suggestions.map((item, i) => (
                 <li key={item.id}>
@@ -324,13 +353,25 @@ export default function MuseumPage() {
                   </button>
                 </li>
               ))}
+              <li className="sticky bottom-0 border-t border-rule bg-card">
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => void suggestRecipe(draft.trim()).catch((err) => setError(err instanceof Error ? err.message : "Could not suggest"))}
+                  className={`w-full px-3 py-2 text-left ${highlight === suggestions.length ? "bg-olive/15" : ""}`}
+                >
+                  <span className="block text-sm font-semibold text-olive">Suggest “{draft.trim()}”</span>
+                  <span className="block text-xs text-muted">Not in the house? An admin can add it.</span>
+                </button>
+              </li>
             </ul>
           ) : null}
         </div>
         <button type="submit" className="h-11 rounded-xl bg-olive px-3 text-sm font-semibold text-white">
-          Add
+          {suggestions.length ? "Add" : "Suggest"}
         </button>
       </form>
+      {note ? <p className="mt-2 text-sm text-olive">{note}</p> : null}
 
       {!recipes.length ? (
         <p className="mt-6 text-sm text-muted">Nothing cooked yet from the kitchens that are on. Search a recipe you have cooked and add it.</p>

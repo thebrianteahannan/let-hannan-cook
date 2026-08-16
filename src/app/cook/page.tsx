@@ -1,11 +1,12 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { AdminCopyright } from "@/components/AdminCopyright";
 import { AdminGuide } from "@/components/AdminGuide";
 import { AdminHome } from "@/components/AdminHome";
 import { AdminMealCheck } from "@/components/AdminMealCheck";
 import { AdminPhotos } from "@/components/AdminPhotos";
+import { AdminPrices } from "@/components/AdminPrices";
 import { AdminReceipts } from "@/components/AdminReceipts";
 import { AdminSuggestions } from "@/components/AdminSuggestions";
 import { HouseNav } from "@/components/HouseNav";
@@ -31,7 +32,10 @@ type Person = {
 export default function CookPage() {
   const [isHost, setIsHost] = useState(false);
   const [pin, setPin] = useState("");
+  const [pinLen, setPinLen] = useState(2);
   const [error, setError] = useState("");
+  const submitting = useRef(false);
+  const pinRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState("");
   const [qr, setQr] = useState("");
   const [tailscaleUrl, setTailscaleUrl] = useState("");
@@ -40,7 +44,7 @@ export default function CookPage() {
   const [newName, setNewName] = useState("");
   const [newCode, setNewCode] = useState("");
   const [editCode, setEditCode] = useState<Record<number, string>>({});
-  const [tab, setTab] = useState<"guide" | "people" | "home" | "receipts" | "meal" | "photos" | "sources" | "copyright" | "suggestions">("people");
+  const [tab, setTab] = useState<"guide" | "people" | "home" | "receipts" | "prices" | "meal" | "photos" | "sources" | "copyright" | "suggestions">("people");
   const [meId, setMeId] = useState<number | null>(null);
 
   async function refreshHost() {
@@ -61,6 +65,13 @@ export default function CookPage() {
 
   useEffect(() => {
     let alive = true;
+    void fetch("/api/join")
+      .then((r) => r.json())
+      .then((data) => {
+        const n = Number(data.adminPinLength);
+        if (alive && Number.isInteger(n) && n > 0) setPinLen(n);
+      })
+      .catch(() => {});
     void fetch("/api/cook/pin", { method: "DELETE", keepalive: true }).then(() =>
       fetch("/api/me")
         .then((r) => r.json())
@@ -86,45 +97,71 @@ export default function CookPage() {
     return () => window.clearInterval(t);
   }, [isHost, tab]);
 
-  async function onPin(e: FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    if (isHost) return;
+    const t = window.setTimeout(() => pinRef.current?.focus(), 50);
+    return () => window.clearTimeout(t);
+  }, [isHost]);
+
+  async function unlock(code: string) {
+    if (submitting.current || code.length !== pinLen) return;
+    submitting.current = true;
     setError("");
-    const res = await fetch("/api/cook/pin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pin }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Wrong PIN");
-      return;
+    try {
+      const res = await fetch("/api/cook/pin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: code }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Wrong PIN");
+        setPin("");
+        pinRef.current?.focus();
+        return;
+      }
+      setPin("");
+      await refreshHost();
+    } finally {
+      submitting.current = false;
     }
-    setPin("");
-    await refreshHost();
+  }
+
+  function onPin(e: FormEvent) {
+    e.preventDefault();
+    void unlock(pin);
+  }
+
+  function onPinChange(raw: string) {
+    const next = raw.replace(/\D/g, "").slice(0, pinLen);
+    setPin(next);
+    if (next.length === pinLen) void unlock(next);
   }
 
   return (
     <div className="house-nav-pad min-h-[100dvh]">
       <main className="mx-auto max-w-lg px-4 pb-10 pt-6">
         <h1 className="font-serif text-4xl">Admin</h1>
-        <p className="mt-1 text-muted">Guide, people, home supplies, receipts, meal check, suggestions, recipe sources, copyright review, house admins, QR, and photos.</p>
+        <p className="mt-1 text-muted">Guide, people, home supplies, receipts, prices, meal check, suggestions, recipe sources, copyright review, house admins, QR, and photos.</p>
 
         {!isHost ? (
           <form onSubmit={onPin} className="mt-6">
             <label className="text-sm font-semibold" htmlFor="pin">
-              Admin PIN — required each time you open Admin
+              Admin PIN — required each time you open Admin. It unlocks when the last digit is in.
             </label>
             <input
               id="pin"
+              ref={pinRef}
+              type="text"
               value={pin}
-              onChange={(e) => setPin(e.target.value)}
+              onChange={(e) => onPinChange(e.target.value)}
               inputMode="numeric"
-              className="mt-2 h-14 w-full rounded-xl border border-rule bg-card px-4"
-              placeholder="23"
+              autoComplete="off"
+              autoFocus
+              maxLength={pinLen}
+              className={`mt-2 h-14 w-full rounded-xl border border-rule bg-card px-4 text-center text-2xl tracking-widest ${pinLen > 1 ? "[-webkit-text-security:disc]" : ""}`}
+              placeholder={"•".repeat(pinLen)}
             />
-            <button type="submit" className="mt-4 h-12 w-full rounded-xl bg-terracotta font-semibold text-white">
-              Unlock
-            </button>
           </form>
         ) : (
           <div className="mt-6 space-y-4">
@@ -156,6 +193,13 @@ export default function CookPage() {
                 className={`h-10 rounded-lg text-xs font-semibold ${tab === "receipts" ? "bg-olive text-white" : "bg-card text-muted"}`}
               >
                 Receipts
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("prices")}
+                className={`h-10 rounded-lg text-xs font-semibold ${tab === "prices" ? "bg-olive text-white" : "bg-card text-muted"}`}
+              >
+                Prices
               </button>
               <button
                 type="button"
@@ -203,6 +247,8 @@ export default function CookPage() {
               <AdminPhotos />
             ) : tab === "receipts" ? (
               <AdminReceipts />
+            ) : tab === "prices" ? (
+              <AdminPrices />
             ) : tab === "suggestions" ? (
               <AdminSuggestions />
             ) : tab === "sources" ? (

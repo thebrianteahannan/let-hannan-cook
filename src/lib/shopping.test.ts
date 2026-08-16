@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { estimateRecipeLines, estimateRecipeMoney, estimateStores, moneyNameSkipped, paidMatch } from "./shop-prices";
+import { estimateRecipeLines, estimateRecipeMoney, estimateStores, moneyNameSkipped, paidMatch, setHousePrices } from "./shop-prices";
 import { shopSame } from "./shopping";
 
 describe("shopping merge", () => {
@@ -62,6 +62,15 @@ describe("shopping merge", () => {
     assert.equal(paidMatch("whole milk", "milk"), true);
   });
 
+  it("prices 400ml of matsoni like a yogurt tub, not 400 pantry items", () => {
+    const line = estimateRecipeLines([{ name: "matsoni or yoghurt", quantity: 400, unit: "ml", aisle: "pantry" }])[0];
+    assert.ok(line);
+    assert.ok(line.cost > 0);
+    assert.ok(line.cost < 8);
+    const yoghurt = estimateRecipeLines([{ name: "natural yoghurt", quantity: 500, unit: "g", aisle: "pantry" }])[0];
+    assert.ok(yoghurt && yoghurt.cost < 8);
+  });
+
   it("prices a prime rib roast like meat, not a pantry staple", () => {
     const roast = [{ name: "prime rib roast", quantity: 1, unit: "item", aisle: "pantry" }];
     const money = estimateRecipeMoney(roast, ["prime rib roast"]);
@@ -87,6 +96,13 @@ describe("shopping merge", () => {
     assert.equal(stores.filter((row) => row.cheapest).length, 1);
     assert.ok(aldi.total < publix.total);
     assert.ok(stores.every((row) => row.total > 0));
+  });
+
+  it("uses a house price instead of a blown-up estimate", () => {
+    setHousePrices([{ name: "matsoni or yoghurt", price: 2.48 }]);
+    const line = estimateRecipeLines([{ name: "matsoni or yoghurt", quantity: 400, unit: "count", aisle: "pantry" }])[0];
+    assert.equal(line?.cost, 2.48);
+    setHousePrices([]);
   });
 
   it("groups onions unless the type differs", () => {

@@ -1,485 +1,56 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ChangeVote } from "@/components/ChangeVote";
-import { FeedBar } from "@/components/FeedBar";
-import { FoodCard } from "@/components/FoodCard";
-import { PageLoading } from "@/components/PageLoading";
-import { SwipeDeck } from "@/components/SwipeDeck";
-import { VoteModeBar } from "@/components/VoteModeBar";
-import { DRINK_CATEGORIES } from "@/lib/drink-catalog";
-import { DESSERT_CATEGORIES } from "@/lib/dessert-catalog";
-import { SAUCE_CATEGORIES } from "@/lib/sauce-catalog";
-import { SNACK_CATEGORIES } from "@/lib/snack-catalog";
-import type { FoodItem, RecipeCard } from "@/lib/types";
-import { isVoteMode, type VoteMode } from "@/lib/vote-mode-info";
+import { Suspense, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { LeaderboardPanel } from "@/components/LeaderboardPanel";
+import { VoteDeck } from "@/components/VoteDeck";
 
-const AISLES = ["All", "produce", "dairy", "meat", "pantry", "spices", "other"];
-type VoteKind = "recipes" | "foods" | "snacks" | "cuisines" | "drinks" | "desserts" | "sauces";
-
-export default function DeckPage() {
+function VoteTabs() {
   const router = useRouter();
-  const [kind, setKind] = useState<VoteKind>("recipes");
-  const [feed, setFeed] = useState("All");
-  const [aisle, setAisle] = useState("All");
-  const [snackCat, setSnackCat] = useState("All");
-  const [drinkCat, setDrinkCat] = useState("All");
-  const [recipes, setRecipes] = useState<RecipeCard[] | null>(null);
-  const [foods, setFoods] = useState<FoodItem[] | null>(null);
-  const [snacks, setSnacks] = useState<FoodItem[] | null>(null);
-  const [cuisines, setCuisines] = useState<FoodItem[] | null>(null);
-  const [drinks, setDrinks] = useState<FoodItem[] | null>(null);
-  const [desserts, setDesserts] = useState<FoodItem[] | null>(null);
-  const [sauces, setSauces] = useState<FoodItem[] | null>(null);
-  const [dessertCat, setDessertCat] = useState("All");
-  const [sauceCat, setSauceCat] = useState("All");
-  const [deckKey, setDeckKey] = useState(0);
-  const [mode, setMode] = useState<VoteMode>("all");
-  const [modeCounts, setModeCounts] = useState({ available: 0, cooking: 0, cooked: 0 });
-  const [poolSize, setPoolSize] = useState<number | null>(null);
-  const modeRef = useRef(mode);
-  modeRef.current = mode;
+  const search = useSearchParams();
+  const view = search.get("view") === "swipe" ? "swipe" : "board";
 
-  function applyMode(data: { mode?: string; counts?: { available: number; cooking: number; cooked: number } }, current?: VoteMode) {
-    if (data.mode && isVoteMode(data.mode)) {
-      if (current && current !== data.mode) setRecipes(null);
-      setMode(data.mode);
-      if (data.mode !== "all") setKind("recipes");
-    }
-    if (data.counts) setModeCounts(data.counts);
-  }
-
-  const loadRecipes = useCallback(async () => {
-    const res = await fetch(`/api/deck?feed=${encodeURIComponent(feed)}&mode=${encodeURIComponent(mode)}`);
-    if (res.status === 401) {
-      router.replace("/");
-      return;
-    }
-    const data = await res.json();
-    setRecipes(data.recipes || []);
-    setPoolSize(typeof data.pool === "number" ? data.pool : null);
-    setDeckKey((k) => k + 1);
-  }, [feed, mode, router]);
-
-  const loadFoods = useCallback(async () => {
-    const res = await fetch(`/api/foods/deck?aisle=${encodeURIComponent(aisle)}`);
-    if (res.status === 401) {
-      router.replace("/");
-      return;
-    }
-    const data = await res.json();
-    setFoods(data.foods || []);
-    setDeckKey((k) => k + 1);
-  }, [aisle, router]);
-
-  const loadCuisines = useCallback(async () => {
-    const res = await fetch("/api/categories/deck");
-    if (res.status === 401) {
-      router.replace("/");
-      return;
-    }
-    const data = await res.json();
-    setCuisines(data.categories || []);
-    setDeckKey((k) => k + 1);
-  }, [router]);
-
-  const loadDrinks = useCallback(async () => {
-    const res = await fetch(`/api/drinks/deck?category=${encodeURIComponent(drinkCat)}`);
-    if (res.status === 401) {
-      router.replace("/");
-      return;
-    }
-    const data = await res.json();
-    setDrinks(data.drinks || []);
-    setDeckKey((k) => k + 1);
-  }, [drinkCat, router]);
-
-  const loadSnacks = useCallback(async () => {
-    const res = await fetch(`/api/snacks/deck?category=${encodeURIComponent(snackCat)}`);
-    if (res.status === 401) {
-      router.replace("/");
-      return;
-    }
-    const data = await res.json();
-    setSnacks(data.snacks || []);
-    setDeckKey((k) => k + 1);
-  }, [snackCat, router]);
-
-  const loadDesserts = useCallback(async () => {
-    const res = await fetch(`/api/desserts/deck?category=${encodeURIComponent(dessertCat)}`);
-    if (res.status === 401) {
-      router.replace("/");
-      return;
-    }
-    const data = await res.json();
-    setDesserts(data.desserts || []);
-    setDeckKey((k) => k + 1);
-  }, [dessertCat, router]);
-
-  const loadSauces = useCallback(async () => {
-    const res = await fetch(`/api/sauces/deck?category=${encodeURIComponent(sauceCat)}`);
-    if (res.status === 401) {
-      router.replace("/");
-      return;
-    }
-    const data = await res.json();
-    setSauces(data.sauces || []);
-    setDeckKey((k) => k + 1);
-  }, [sauceCat, router]);
-
-  useEffect(() => {
-    let alive = true;
-    function pull() {
-      void fetch("/api/vote-mode")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (alive && data) applyMode(data, modeRef.current);
-        });
-    }
-    pull();
-    const t = window.setInterval(pull, 12000);
-    return () => {
-      alive = false;
-      window.clearInterval(t);
-    };
-  }, []);
-
-  async function pickMode(next: VoteMode) {
-    if (next !== mode) setRecipes(null);
-    const res = await fetch("/api/vote-mode", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: next }),
-    });
-    const data = await res.json();
-    if (res.ok) applyMode(data, mode);
-  }
-
-  useEffect(() => {
-    if (mode !== "all" || kind === "recipes") void loadRecipes();
-    else if (kind === "foods") void loadFoods();
-    else if (kind === "snacks") void loadSnacks();
-    else if (kind === "cuisines") void loadCuisines();
-    else if (kind === "desserts") void loadDesserts();
-    else if (kind === "sauces") void loadSauces();
-    else void loadDrinks();
-  }, [kind, mode, loadRecipes, loadFoods, loadSnacks, loadCuisines, loadDrinks, loadDesserts, loadSauces]);
-
-  const focused = mode !== "all";
-  const ready =
-    focused || kind === "recipes"
-      ? recipes
-      : kind === "foods"
-        ? foods
-        : kind === "snacks"
-          ? snacks
-          : kind === "cuisines"
-            ? cuisines
-            : kind === "desserts"
-              ? desserts
-              : kind === "sauces"
-                ? sauces
-                : drinks;
-  if (!ready) {
-    return <PageLoading page="vote" />;
-  }
+  const setView = useCallback(
+    (next: "board" | "swipe") => {
+      const params = new URLSearchParams(search.toString());
+      params.set("view", next);
+      router.replace(`/deck?${params.toString()}`, { scroll: false });
+    },
+    [router, search],
+  );
 
   return (
-    <main className="mx-auto flex house-nav-h max-w-lg flex-col px-3 pt-3">
-      <VoteModeBar mode={mode} counts={modeCounts} onMode={(next) => void pickMode(next)} />
-      {focused ? null : (
-      <div className="mb-2 grid grid-cols-4 gap-1 rounded-xl border border-rule bg-card p-1">
+    <main className="mx-auto max-w-2xl px-3 pt-3">
+      <div className="mb-3 flex rounded-xl border border-rule bg-card p-1">
         <button
           type="button"
-          onClick={() => setKind("recipes")}
-          className={`h-9 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "recipes" ? "bg-terracotta text-white" : "text-muted"}`}
+          onClick={() => setView("board")}
+          className={`h-10 flex-1 rounded-lg text-sm font-semibold ${view === "board" ? "bg-terracotta text-white" : "text-muted"}`}
         >
-          Recipes
+          Leaderboards
         </button>
         <button
           type="button"
-          onClick={() => setKind("foods")}
-          className={`h-9 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "foods" ? "bg-olive text-white" : "text-muted"}`}
+          onClick={() => setView("swipe")}
+          className={`h-10 flex-1 rounded-lg text-sm font-semibold ${view === "swipe" ? "bg-olive text-white" : "text-muted"}`}
         >
-          Foods
-        </button>
-        <button
-          type="button"
-          onClick={() => setKind("snacks")}
-          className={`h-9 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "snacks" ? "bg-gold text-[#2A241F]" : "text-muted"}`}
-        >
-          Snacks
-        </button>
-        <button
-          type="button"
-          onClick={() => setKind("cuisines")}
-          className={`h-9 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "cuisines" ? "bg-ink text-white" : "text-muted"}`}
-        >
-          Cuisine
-        </button>
-        <button
-          type="button"
-          onClick={() => setKind("drinks")}
-          className={`h-9 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "drinks" ? "bg-[#C47B2A] text-white" : "text-muted"}`}
-        >
-          Drinks
-        </button>
-        <button
-          type="button"
-          onClick={() => setKind("desserts")}
-          className={`h-9 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "desserts" ? "bg-[#A45D6A] text-white" : "text-muted"}`}
-        >
-          Desserts
-        </button>
-        <button
-          type="button"
-          onClick={() => setKind("sauces")}
-          className={`h-9 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "sauces" ? "bg-[#9A4A32] text-white" : "text-muted"}`}
-        >
-          Sauces
+          Swipe
         </button>
       </div>
-      )}
-      <ChangeVote kind={focused ? "recipes" : kind} refreshKey={deckKey} mode={mode} />
-      {focused || kind === "recipes" ? (
-        <>
-          {focused ? null : <FeedBar feed={feed} onFeed={setFeed} onImported={() => void loadRecipes()} />}
-          <div className="min-h-0 flex-1">
-            <SwipeDeck
-              key={`recipes-${mode}-${feed}-${deckKey}`}
-              initial={recipes || []}
-              voteBody={focused ? (item, direction) => ({ recipeId: item.id, direction, mode }) : undefined}
-              undoUrl={focused ? `/api/swipe/undo?mode=${mode}` : "/api/swipe/undo"}
-              emptyTitle={
-                poolSize === 0 && mode === "available"
-                  ? "Nothing available to vote on. Update the pantry first."
-                  : poolSize === 0 && mode === "cooking"
-                    ? "Nothing on Cooking yet. A house admin marks what we will cook."
-                    : poolSize === 0 && mode === "cooked"
-                      ? "Nothing cooked yet. Add dinners on Cooked first."
-                      : mode === "available"
-                        ? "You're caught up on what's available."
-                        : mode === "cooking"
-                          ? "You're caught up on Cooking."
-                          : mode === "cooked"
-                            ? "You're caught up on Cooked."
-                            : "You're caught up for this week."
-              }
-              emptyHref={focused ? `/board?kind=recipes&mode=${mode}` : "/board"}
-              emptyLink="See how the house voted"
-            />
-          </div>
-        </>
-      ) : kind === "foods" ? (
-        <>
-          <div className="chip-row mb-2 flex gap-2 overflow-x-auto pb-1">
-            {AISLES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setAisle(name)}
-                className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold capitalize ${
-                  aisle === name ? "bg-olive text-white" : "bg-card text-muted"
-                }`}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="mb-2 text-sm text-muted">Swipe foods you like or pass. The leaderboards keep score.</p>
-          <div className="min-h-0 flex-1">
-            <SwipeDeck
-              key={`foods-${aisle}-${deckKey}`}
-              initial={foods || []}
-              renderCard={(item) => <FoodCard food={item} />}
-              voteUrl="/api/foods/swipe"
-              voteBody={(item, direction) => ({ ingredientId: item.id, direction })}
-              undoUrl="/api/foods/swipe/undo"
-              reload={async () => {
-                const res = await fetch(`/api/foods/deck?aisle=${encodeURIComponent(aisle)}`);
-                const data = await res.json();
-                return (data.foods || []) as FoodItem[];
-              }}
-              emptyTitle="You're caught up on foods."
-              emptyHref="/board?kind=foods"
-              emptyLink="See who likes what"
-              dragClass="food-drag"
-            />
-          </div>
-        </>
-      ) : kind === "snacks" ? (
-        <>
-          <div className="chip-row mb-2 flex gap-2 overflow-x-auto pb-1">
-            {SNACK_CATEGORIES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setSnackCat(name)}
-                className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold capitalize ${
-                  snackCat === name ? "bg-gold text-[#2A241F]" : "bg-card text-muted"
-                }`}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="mb-2 text-sm text-muted">Swipe snacks you like or pass. The leaderboards keep score.</p>
-          <div className="min-h-0 flex-1">
-            <SwipeDeck
-              key={`snacks-${snackCat}-${deckKey}`}
-              initial={snacks || []}
-              renderCard={(item) => <FoodCard food={item} prompt="Do you like this snack?" resolveUrl="/api/snacks/image" />}
-              voteUrl="/api/snacks/swipe"
-              voteBody={(item, direction) => ({ snackId: item.id, direction })}
-              undoUrl="/api/snacks/swipe/undo"
-              reload={async () => {
-                const res = await fetch(`/api/snacks/deck?category=${encodeURIComponent(snackCat)}`);
-                const data = await res.json();
-                return (data.snacks || []) as FoodItem[];
-              }}
-              emptyTitle="You're caught up on snacks."
-              emptyHref="/board?kind=snacks"
-              emptyLink="See who likes what"
-              dragClass="food-drag"
-            />
-          </div>
-        </>
-      ) : kind === "cuisines" ? (
-        <>
-          <p className="mb-2 text-sm text-muted">Swipe cuisines you like or pass. The leaderboards keep score.</p>
-          <div className="min-h-0 flex-1">
-            <SwipeDeck
-              key={`cuisines-${deckKey}`}
-              initial={cuisines || []}
-              renderCard={(item) => <FoodCard food={item} prompt="Do you like this kind of cooking?" resolveUrl="/api/categories/image" />}
-              voteUrl="/api/categories/swipe"
-              voteBody={(item, direction) => ({ categoryId: item.id, direction })}
-              undoUrl="/api/categories/swipe/undo"
-              reload={async () => {
-                const res = await fetch("/api/categories/deck");
-                const data = await res.json();
-                return (data.categories || []) as FoodItem[];
-              }}
-              emptyTitle="You're caught up on cuisines."
-              emptyHref="/board?kind=cuisines"
-              emptyLink="See who likes what"
-              dragClass="food-drag"
-            />
-          </div>
-        </>
-      ) : kind === "drinks" ? (
-        <>
-          <div className="chip-row mb-2 flex gap-2 overflow-x-auto pb-1">
-            {DRINK_CATEGORIES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setDrinkCat(name)}
-                className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold capitalize ${
-                  drinkCat === name ? "bg-[#C47B2A] text-white" : "bg-card text-muted"
-                }`}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="mb-2 text-sm text-muted">Swipe drinks you like or pass. No alcohol in this deck.</p>
-          <div className="min-h-0 flex-1">
-            <SwipeDeck
-              key={`drinks-${drinkCat}-${deckKey}`}
-              initial={drinks || []}
-              renderCard={(item) => <FoodCard food={item} prompt="Do you like this drink?" resolveUrl="/api/drinks/image" />}
-              voteUrl="/api/drinks/swipe"
-              voteBody={(item, direction) => ({ drinkId: item.id, direction })}
-              undoUrl="/api/drinks/swipe/undo"
-              reload={async () => {
-                const res = await fetch(`/api/drinks/deck?category=${encodeURIComponent(drinkCat)}`);
-                const data = await res.json();
-                return (data.drinks || []) as FoodItem[];
-              }}
-              emptyTitle="You're caught up on drinks."
-              emptyHref="/board?kind=drinks"
-              emptyLink="See who likes what"
-              dragClass="food-drag"
-            />
-          </div>
-        </>
-      ) : kind === "sauces" ? (
-        <>
-          <div className="chip-row mb-2 flex gap-2 overflow-x-auto pb-1">
-            {SAUCE_CATEGORIES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setSauceCat(name)}
-                className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold capitalize ${
-                  sauceCat === name ? "bg-[#9A4A32] text-white" : "bg-card text-muted"
-                }`}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="mb-2 text-sm text-muted">Swipe sauces you like or pass. The leaderboards keep score.</p>
-          <div className="min-h-0 flex-1">
-            <SwipeDeck
-              key={`sauces-${sauceCat}-${deckKey}`}
-              initial={sauces || []}
-              renderCard={(item) => <FoodCard food={item} prompt="Do you like this sauce?" resolveUrl="/api/sauces/image" />}
-              voteUrl="/api/sauces/swipe"
-              voteBody={(item, direction) => ({ sauceId: item.id, direction })}
-              undoUrl="/api/sauces/swipe/undo"
-              reload={async () => {
-                const res = await fetch(`/api/sauces/deck?category=${encodeURIComponent(sauceCat)}`);
-                const data = await res.json();
-                return (data.sauces || []) as FoodItem[];
-              }}
-              emptyTitle="You're caught up on sauces."
-              emptyHref="/board?kind=sauces"
-              emptyLink="See who likes what"
-              dragClass="food-drag"
-            />
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="chip-row mb-2 flex gap-2 overflow-x-auto pb-1">
-            {DESSERT_CATEGORIES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setDessertCat(name)}
-                className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold capitalize ${
-                  dessertCat === name ? "bg-[#A45D6A] text-white" : "bg-card text-muted"
-                }`}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="mb-2 text-sm text-muted">Swipe desserts you like or pass. The leaderboards keep score.</p>
-          <div className="min-h-0 flex-1">
-            <SwipeDeck
-              key={`desserts-${dessertCat}-${deckKey}`}
-              initial={desserts || []}
-              renderCard={(item) => <FoodCard food={item} prompt="Do you like this dessert?" resolveUrl="/api/desserts/image" />}
-              voteUrl="/api/desserts/swipe"
-              voteBody={(item, direction) => ({ dessertId: item.id, direction })}
-              undoUrl="/api/desserts/swipe/undo"
-              reload={async () => {
-                const res = await fetch(`/api/desserts/deck?category=${encodeURIComponent(dessertCat)}`);
-                const data = await res.json();
-                return (data.desserts || []) as FoodItem[];
-              }}
-              emptyTitle="You're caught up on desserts."
-              emptyHref="/board?kind=desserts"
-              emptyLink="See who likes what"
-              dragClass="food-drag"
-            />
-          </div>
-        </>
-      )}
+      <div className={view === "board" ? "" : "hidden"}>
+        <LeaderboardPanel />
+      </div>
+      <div className={view === "swipe" ? "" : "hidden"}>
+        <VoteDeck />
+      </div>
     </main>
+  );
+}
+
+export default function DeckPage() {
+  return (
+    <Suspense fallback={null}>
+      <VoteTabs />
+    </Suspense>
   );
 }

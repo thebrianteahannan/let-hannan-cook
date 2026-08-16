@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { CookingCalendar } from "@/components/CookingCalendar";
 import { EatingBar } from "@/components/EatingBar";
 import { InterestedRecipes } from "@/components/InterestedRecipes";
 import { PageLoading } from "@/components/PageLoading";
+import { readCookingCache, watchCookingCache, writeCookingCache } from "@/lib/cooking-cache";
 import type { InterestedEntry } from "@/lib/types";
 
 export default function CookingPage() {
   const router = useRouter();
+  const cached = useSyncExternalStore(watchCookingCache, readCookingCache, () => null);
   const [recipes, setRecipes] = useState<InterestedEntry[] | null>(null);
   const [canMark, setCanMark] = useState(false);
   const [calendar, setCalendar] = useState(false);
@@ -24,7 +26,9 @@ export default function CookingPage() {
       return;
     }
     const data = await res.json();
-    setRecipes(data.recipes || []);
+    const next = (data.recipes || []) as InterestedEntry[];
+    setRecipes(next);
+    writeCookingCache(next);
     setCanMark(Boolean(data.canMark));
   }
 
@@ -49,7 +53,11 @@ export default function CookingPage() {
         const data = await res.json();
         throw new Error(data.error || "Could not update");
       }
-      setRecipes((prev) => (prev || []).filter((r) => !(r.id === id && r.snapshotId === snapshotId)));
+      setRecipes((prev) => {
+        const next = (prev ?? cached ?? []).filter((r) => !(r.id === id && r.snapshotId === snapshotId));
+        writeCookingCache(next);
+        return next;
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update");
     } finally {
@@ -59,7 +67,11 @@ export default function CookingPage() {
 
   async function setDay(id: number, snapshotId: number | null, cookOn: string | null) {
     setError("");
-    setRecipes((prev) => (prev || []).map((row) => (row.id === id && row.snapshotId === snapshotId ? { ...row, cookOn } : row)));
+    setRecipes((prev) => {
+      const next = (prev ?? cached ?? []).map((row) => (row.id === id && row.snapshotId === snapshotId ? { ...row, cookOn } : row));
+      writeCookingCache(next);
+      return next;
+    });
     const res = await fetch("/api/pantry/interested", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -72,11 +84,16 @@ export default function CookingPage() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not set the day");
     if (data.recipe) {
-      setRecipes((prev) => (prev || []).map((row) => (row.id === id && row.snapshotId === snapshotId ? { ...row, ...data.recipe } : row)));
+      setRecipes((prev) => {
+        const next = (prev ?? cached ?? []).map((row) => (row.id === id && row.snapshotId === snapshotId ? { ...row, ...data.recipe } : row));
+        writeCookingCache(next);
+        return next;
+      });
     }
   }
 
-  if (!recipes) {
+  const list = recipes ?? cached;
+  if (!list) {
     return <PageLoading page="cooking" />;
   }
 
@@ -115,7 +132,7 @@ export default function CookingPage() {
       </div>
       <p className="mt-1 text-muted">
         {calendar
-          ? "Plan which night we cook each dish this week."
+          ? "Plan which night we cook each dish, from today forward."
           : canMark
             ? "Recipes we are cooking. Tap Mon–Sun to put one on a night. Who's eating changes which dishes are safe tonight."
             : "Recipes the house is cooking. Tap Mon–Sun to put one on a night. Who's eating changes which dishes are safe tonight."}
@@ -123,12 +140,12 @@ export default function CookingPage() {
       {eating ? <EatingBar onChange={() => void load()} /> : null}
       {calendar ? (
         <CookingCalendar
-          recipes={recipes}
+          recipes={list}
           onAssign={(id, snapshotId, cookOn) => void setDay(id, snapshotId, cookOn).catch((err) => setError(err instanceof Error ? err.message : "Could not set the day"))}
         />
       ) : (
         <InterestedRecipes
-          recipes={recipes}
+          recipes={list}
           busy={busy}
           canMark={canMark}
           onToggle={(id, snapshotId) => void toggle(id, snapshotId)}

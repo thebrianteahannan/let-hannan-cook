@@ -134,4 +134,197 @@ button {
   }
 }
 
+/* Join HUD — Kitchen OS unlock */
+.join-stage {
+  --join-ink: #0a1610;
+  --join-mid: #163820;
+  --join-copper: #d46a3a;
+  --join-gold: #c4a05a;
+  --join-cream: #f6f0e6;
+  background:
+    radial-gradient(ellipse 70% 55% at 16% 80%, rgba(70, 180, 90, 0.34), transparent 55%),
+    radial-gradient(ellipse 55% 42% at 88% 10%, rgba(90, 200, 100, 0.24), transparent 50%),
+    radial-gradient(ellipse 80% 50% at 50% 110%, rgba(196, 160, 90, 0.16), transparent 55%),
+    radial-gradient(ellipse 50% 35% at 72% 38%, rgba(194, 75, 42, 0.14), transparent 50%),
+    linear-gradient(180deg, var(--join-ink) 0%, var(--join-mid) 52%, #102418 100%);
+  color: var(--join-cream);
+}
+
+.join-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(90, 190, 100, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90, 190, 100, 0.14) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 72%, transparent);
+  transform: perspective(600px) rotateX(58deg) translateY(18%);
+  transform-origin: 50% 100%;
+  animation: join-grid-drift 18s linear infinite;
+}
+
+.join-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.08) 3px
+  );
+  pointer-events: none;
+}
+
+.join-glow {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: min(90vw, 520px);
+  height: 280px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(80, 190, 100, 0.3), rgba(212, 106, 58, 0.16), transparent 68%);
+  filter: blur(8px);
+  animation: join-breathe 4.5s ease-in-out infinite;
+}
+
+@keyframes join-grid-drift {
+  to { background-position: 48px 48px; }
+}
+
+@keyframes join-breathe {
+  50% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+@keyframes join-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes join-steam {
+  0% { transform: translateY(8px); opacity: 0; }
+  25% { opacity: 0.7; }
+  100% { transform: translateY(-46px); opacity: 0; }
+}
+
+@keyframes join-dash {
+  to { stroke-dashoffset: -120; }
+}
+
+@keyframes join-node {
+  50% { opacity: 0.35; }
+}
+
+@keyframes join-bar {
+  0%, 100% { transform: scaleX(0.4); opacity: 0.4; }
+  50% { transform: scaleX(1); opacity: 1; }
+}
+
+.join-rig { position: absolute; inset: 0; pointer-events: none; }
+.join-rig-orbit { transform-origin: 160px 118px; animation: join-orbit 28s linear infinite; }
+.join-rig-steam { animation: join-steam 3.2s ease-out infinite; }
+.join-rig-steam-2 { animation-delay: 1.1s; }
+.join-rig-steam-3 { animation-delay: 2s; }
+.join-rig-trace { stroke-dasharray: 8 10; animation: join-dash 6s linear infinite; }
+.join-rig-node { animation: join-node 2.4s ease-in-out infinite; }
+
+.join-hud-bar { transform-origin: left center; animation: join-bar 2.8s ease-in-out infinite; }
+
+.join-ticker {
+  position: absolute;
+  top: 3.25rem;
+  bottom: 3.25rem;
+  z-index: 8;
+  width: 1.15rem;
+  overflow: hidden;
+  font: 9px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(110, 200, 120, 0.42);
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+.join-ticker-l { left: 0.7rem; }
+.join-ticker-r { right: 0.7rem; transform: rotate(180deg); }
+.join-ticker span { display: inline-block; animation: join-ticker 22s linear infinite; }
+
+@keyframes join-ticker {
+  to { transform: translateY(-50%); }
+}
+
+.join-floats {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.join-float {
+  position: absolute;
+  filter: drop-shadow(0 10px 14px rgba(8, 24, 12, 0.5));
+}
+
+.join-float-a { animation: join-float-a 7s ease-in-out infinite; }
+.join-float-b { animation: join-float-b 8.4s ease-in-out infinite; }
+.join-float-c { animation: join-float-c 6.2s ease-in-out infinite; }
+
+@keyframes join-float-a {
+  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+  50% { transform: translate(14px, -22px) rotate(10deg); }
+}
+
+@keyframes join-float-b {
+  0%, 100% { transform: translate(0, 0) rotate(6deg); }
+  50% { transform: translate(-16px, 16px) rotate(-12deg); }
+}
+
+@keyframes join-float-c {
+  0%, 100% { transform: translate(0, 0) rotate(0) scale(1); }
+  50% { transform: translate(10px, -16px) rotate(14deg) scale(1.07); }
+}
+
+.join-orbit {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+}
+
+.join-orbit-a { animation: join-orbit 46s linear infinite; }
+.join-orbit-b { animation: join-orbit 34s linear infinite reverse; }
+
+.join-orbit-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  filter: drop-shadow(0 6px 10px rgba(8, 24, 12, 0.4));
+}
+
+.join-rise {
+  animation: join-rise 0.7s ease-out both;
+}
+
+@keyframes join-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .join-grid,
+  .join-glow,
+  .join-rig-orbit,
+  .join-rig-steam,
+  .join-rig-trace,
+  .join-rig-node,
+  .join-hud-bar,
+  .join-rise,
+  .join-ticker span,
+  .join-float-a,
+  .join-float-b,
+  .join-float-c,
+  .join-orbit-a,
+  .join-orbit-b {
+    animation: none !important;
+  }
+}
+
 

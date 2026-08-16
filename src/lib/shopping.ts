@@ -3,6 +3,7 @@ import { foodImage } from "@/lib/foods";
 import { listInterestedRecipes } from "@/lib/interested";
 import { namesMatch, norm } from "@/lib/pantry";
 import { isSkipped, skipsByRecipe } from "@/lib/recipe-skips";
+import { listOverrides } from "@/lib/price-overrides";
 import { listPaidPrices } from "@/lib/receipts";
 import { ingredientsFor } from "@/lib/recipes";
 import type { ShopCatalogItem, ShopLine } from "@/lib/types";
@@ -188,7 +189,7 @@ export function getShopping() {
       checked: checked.has(norm(item.name)) || [...checked].some((name) => shopSame(name, item.name)),
     })),
   );
-  return { items, catalog, paid: listPaidPrices() };
+  return { items, catalog, paid: listPaidPrices(), house: listOverrides() };
 }
 
 export function addShoppingExtra(raw: string, guestId?: number) {
