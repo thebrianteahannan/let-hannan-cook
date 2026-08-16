@@ -20,6 +20,8 @@ export default function AvailablePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [foodUpdatedAt, setFoodUpdatedAt] = useState<string | null | undefined>(undefined);
+  const [kitchens, setKitchens] = useState(false);
+  const [eating, setEating] = useState(false);
 
   async function load(next = mode) {
     setError("");
@@ -93,15 +95,46 @@ export default function AvailablePage() {
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-10 pt-6">
-      <h1 className="font-serif text-4xl">Available</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="font-serif text-4xl">Available</h1>
+        <div className="flex shrink-0 gap-1">
+          <button
+            type="button"
+            onClick={() => setKitchens((on) => !on)}
+            aria-label={kitchens ? "Hide kitchens" : "Kitchens"}
+            aria-pressed={kitchens}
+            className={`grid h-10 w-10 place-items-center rounded-xl border ${kitchens ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M4 11.5 12 5l8 6.5" />
+              <path d="M6.5 10.5V19h11v-8.5" />
+              <path d="M10 19v-5h4v5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={() => setEating((on) => !on)}
+            aria-label={eating ? "Hide eating preferences" : "Eating preferences"}
+            aria-pressed={eating}
+            className={`grid h-10 w-10 place-items-center rounded-xl border ${eating ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="9" cy="8" r="2.2" />
+              <path d="M5.4 15c.5-2.2 1.9-3.4 3.6-3.4s3.1 1.2 3.6 3.4" />
+              <circle cx="16.2" cy="8.4" r="1.8" />
+              <path d="M13.4 15c.4-1.8 1.5-2.8 2.8-2.8 1.3 0 2.4 1 2.8 2.8" />
+            </svg>
+          </button>
+        </div>
+      </div>
       <p className="mt-1 text-muted">
         {mode === "sauce"
-          ? "Sauces you can make with the current pantry, spices, and garden. Turn kitchens on or off to change the mix."
-          : "Recipes you can cook with the current pantry, spices, and garden. Turn kitchens on or off to change the mix. Mark who's eating so allergies are hidden and eating styles can bump dishes up."}
+          ? "Sauces you can make with the current pantry, spices, and garden."
+          : "Recipes you can cook with the current pantry, spices, and garden."}
       </p>
       {foodUpdatedAt !== undefined ? <PantryStaleNotice createdAt={foodUpdatedAt} /> : null}
-      <HouseholdBar onChange={() => void load(mode)} />
-      <EatingBar onChange={() => void load(mode)} />
+      {kitchens ? <HouseholdBar onChange={() => void load(mode)} /> : null}
+      {eating ? <EatingBar onChange={() => void load(mode)} /> : null}
       <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-rule bg-card p-1">
         <button type="button" onClick={() => setMode("meal")} className={tabClass("meal")}>
           Recipes

@@ -28,6 +28,7 @@ export default function MuseumPage() {
   const [all, setAll] = useState(true);
   const [category, setCategory] = useState("");
   const [dragId, setDragId] = useState<number | null>(null);
+  const [kitchens, setKitchens] = useState(false);
   const [ideas, setIdeas] = useState(false);
   const [idea, setIdea] = useState<{ recipe: RecipeCard; match: RecipeMatchInfo } | null>(null);
   const listRef = useRef<MuseumEntry[]>([]);
@@ -279,6 +280,19 @@ export default function MuseumPage() {
         <div className="flex shrink-0 gap-1">
           <button
             type="button"
+            onClick={() => setKitchens((on) => !on)}
+            aria-label={kitchens ? "Hide kitchens" : "Kitchens"}
+            aria-pressed={kitchens}
+            className={`grid h-10 w-10 place-items-center rounded-xl border ${kitchens ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M4 11.5 12 5l8 6.5" />
+              <path d="M6.5 10.5V19h11v-8.5" />
+              <path d="M10 19v-5h4v5" />
+            </svg>
+          </button>
+          <button
+            type="button"
             onClick={() => setIdeas((on) => !on)}
             aria-label={ideas ? "Hide recipe ideas" : "Recipes you might like"}
             aria-pressed={ideas}
@@ -310,7 +324,7 @@ export default function MuseumPage() {
         </div>
       </div>
       <p className="mt-1 text-muted">Recipes the house has already made. After dinner, tap stars so we know what to make again.</p>
-      <HouseholdBar use="cooked" onChange={() => void load()} />
+      {kitchens ? <HouseholdBar use="cooked" onChange={() => void load()} /> : null}
       {ideas ? (
         <CookedSuggest
           onPick={(id) => void openIdea(id).catch((err) => setError(err instanceof Error ? err.message : "Could not open recipe"))}

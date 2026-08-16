@@ -123,10 +123,10 @@ export const HOUSE_FEATURES: FeatureGroup[] = [
       },
       {
         name: "Collective kitchens",
-        where: "Pantry, Available, Cooked",
+        where: "Pantry, Available · house icon, Cooked · house icon",
         who: "everyone",
         quiet: true,
-        blurb: "In the collective uses every kitchen that is on. Just my pantry uses only yours. House leftovers stay with the first house admin, not a visiting guest.",
+        blurb: "In the collective uses every kitchen that is on. Just my pantry uses only yours. On Available and Cooked, kitchens stay behind the house icon in the top right. House leftovers stay with the first house admin, not a visiting guest.",
       },
       {
         name: "Do I have this?",
@@ -167,7 +167,7 @@ export const HOUSE_FEATURES: FeatureGroup[] = [
         where: "Available, Cooking · people icon",
         who: "everyone",
         quiet: true,
-        blurb: "On Cooking, Who's eating and how you like to eat stay behind the people icon in the top right. Turn people on or off for tonight. Dishes that hit an eater's allergy are hidden. Eating styles bump matching dishes up on Available — they do not hide the rest. Eating is separate from whose kitchen is in the collective.",
+        blurb: "On Available and Cooking, Who's eating and how you like to eat stay behind the people icon in the top right. Turn people on or off for tonight. Dishes that hit an eater's allergy are hidden. Eating styles bump matching dishes up on Available — they do not hide the rest. Eating is separate from whose kitchen is in the collective.",
       },
       {
         name: "Mark Cooking",
@@ -316,10 +316,10 @@ export const HOUSE_FEATURES: FeatureGroup[] = [
       },
       {
         name: "Collective cooked",
-        where: "Cooked",
+        where: "Cooked · house icon",
         who: "everyone",
         quiet: true,
-        blurb: "Same kitchen toggles as Pantry. See everyone who is in the collective, or just yours.",
+        blurb: "Same kitchen toggles as Pantry, behind the house icon in the top right. See everyone who is in the collective, or just yours.",
       },
       {
         name: "Star ratings",
