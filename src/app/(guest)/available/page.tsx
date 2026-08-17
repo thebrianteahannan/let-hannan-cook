@@ -1,73 +1,62 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { AvailableRecipes, type PantryRecipe } from "@/components/AvailableRecipes";
+import { AvailableRecipes } from "@/components/AvailableRecipes";
 import { EatingBar } from "@/components/EatingBar";
-import { HouseholdBar } from "@/components/HouseholdBar";
+import { HouseholdBar, useTogether } from "@/components/HouseholdBar";
 import { PageLoading } from "@/components/PageLoading";
 import { PantryStaleNotice } from "@/components/PantryStaleNotice";
-import { latestFoodCreatedAt } from "@/lib/pantry-fresh";
+import { loadAvailableHome, readAvailableCache, watchAvailableCache, writeAvailableCache, type AvailableHome } from "@/lib/available-cache";
 
-type Mode = "meal" | "sauce";
+type Mode = "meal" | "sauce" | "dessert";
 
 export default function AvailablePage() {
   const router = useRouter();
+  const cached = useSyncExternalStore(watchAvailableCache, readAvailableCache, () => null);
+  const [home, setHome] = useState<AvailableHome | null>(null);
   const [mode, setMode] = useState<Mode>("meal");
-  const [recipes, setRecipes] = useState<PantryRecipe[] | null>(null);
-  const [interestedIds, setInterestedIds] = useState<number[]>([]);
-  const [canMark, setCanMark] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [foodUpdatedAt, setFoodUpdatedAt] = useState<string | null | undefined>(undefined);
   const [kitchens, setKitchens] = useState(false);
   const [eating, setEating] = useState(false);
+  const [scopeWait, setScopeWait] = useState(false);
+  const [together, setTogether] = useTogether();
+  const data = home ?? cached;
+  const loadGen = useRef(0);
+  const stash = useRef<AvailableHome | null>(null);
 
-  async function load(next = mode) {
+  async function refresh(force = false) {
+    const gen = ++loadGen.current;
     setError("");
-    setBusy(true);
+    if (!data) setBusy(true);
     try {
-      const [matchRes, interestRes, meRes, foodRes] = await Promise.all([
-        fetch("/api/pantry/match", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: next }),
-        }),
-        fetch("/api/pantry/interested"),
-        fetch("/api/me"),
-        fetch("/api/pantry/snapshots?kind=fridge"),
-      ]);
-      if (matchRes.status === 401 || interestRes.status === 401 || meRes.status === 401) {
+      const result = await loadAvailableHome(force);
+      if (loadGen.current !== gen) return;
+      if (result === "unauthorized") {
         router.replace("/");
         return;
       }
-      const matchData = await matchRes.json();
-      const interestData = await interestRes.json();
-      const meData = await meRes.json();
-      const foodData = await foodRes.json();
-      if (!matchRes.ok) throw new Error(matchData.error || "Could not match recipes");
-      setFoodUpdatedAt(latestFoodCreatedAt(foodData.snapshots || [], meData.guest?.id ?? null));
-      setRecipes(matchData.recipes || []);
-      setInterestedIds(
-        (interestData.recipes || [])
-          .filter((row: { snapshotId: number | null }) => row.snapshotId == null)
-          .map((row: { id: number }) => row.id),
-      );
-      setCanMark(Boolean(interestData.canMark));
+      if (result) setHome(result);
     } catch (err) {
+      if (loadGen.current !== gen) return;
       setError(err instanceof Error ? err.message : "Could not match recipes");
     } finally {
-      setBusy(false);
+      if (loadGen.current === gen) {
+        setBusy(false);
+        setScopeWait(false);
+        stash.current = null;
+      }
     }
   }
 
   useEffect(() => {
-    setRecipes(null);
-    void load(mode);
-  }, [mode, router]);
+    void refresh();
+  }, [router]);
 
   async function toggle(id: number, missing: string[]) {
-    const has = interestedIds.includes(id);
+    if (!data) return;
+    const has = data.interestedIds.includes(id);
     setError("");
     try {
       const res = await fetch("/api/pantry/interested", {
@@ -79,9 +68,14 @@ export default function AvailablePage() {
         router.replace("/");
         return;
       }
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not update");
-      setInterestedIds((ids) => (has ? ids.filter((row) => row !== id) : [id, ...ids.filter((row) => row !== id)]));
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || "Could not update");
+      const next = {
+        ...data,
+        interestedIds: has ? data.interestedIds.filter((row) => row !== id) : [id, ...data.interestedIds.filter((row) => row !== id)],
+      };
+      setHome(next);
+      writeAvailableCache(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update");
     }
@@ -89,26 +83,30 @@ export default function AvailablePage() {
 
   const tabClass = (id: Mode) => `min-h-10 flex-1 rounded-lg px-1 text-sm font-semibold ${mode === id ? "bg-olive text-white" : "text-muted"}`;
 
-  if (recipes === null) {
+  if (!data) {
     return <PageLoading page="available" />;
   }
+
+  const recipes = mode === "sauce" ? data.sauces : mode === "dessert" ? data.desserts : data.meals;
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-10 pt-6">
       <div className="flex items-start justify-between gap-3">
-        <h1 className="font-serif text-4xl">Available</h1>
+        <h1 className="font-serif text-4xl">Ideas</h1>
         <div className="flex shrink-0 gap-1">
           <button
             type="button"
             onClick={() => setKitchens((on) => !on)}
-            aria-label={kitchens ? "Hide kitchens" : "Kitchens"}
+            aria-label={kitchens ? "Hide family" : together ? "Family, together" : "Family"}
             aria-pressed={kitchens}
-            className={`grid h-10 w-10 place-items-center rounded-xl border ${kitchens ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
+            className={`grid h-10 w-10 place-items-center rounded-xl border ${together ? "border-olive bg-olive text-white" : kitchens ? "border-olive bg-card text-olive" : "border-rule bg-card text-muted"}`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M4 11.5 12 5l8 6.5" />
-              <path d="M6.5 10.5V19h11v-8.5" />
-              <path d="M10 19v-5h4v5" />
+              <circle cx="7.2" cy="7" r="2" />
+              <circle cx="16.8" cy="7" r="2" />
+              <path d="M4.6 18.5v-6.2c0-1 .8-1.8 1.8-1.8h.8" />
+              <path d="M19.4 18.5v-6.2c0-1-.8-1.8-1.8-1.8h-.8" />
+              <path d="M7.2 12.3h9.6" />
             </svg>
           </button>
           <button
@@ -128,32 +126,69 @@ export default function AvailablePage() {
         </div>
       </div>
       <p className="mt-1 text-muted">
-        {mode === "sauce"
-          ? "Sauces you can make with the current pantry, spices, and garden."
-          : "Recipes you can cook with the current pantry, spices, and garden."}
+        {data.pairing
+          ? mode === "sauce"
+            ? "Sauces you can make, plus sauces you can only make by pairing food from everyone who's here."
+            : mode === "dessert"
+              ? "Desserts you can make, plus desserts you can only make by pairing food from everyone who's here."
+              : "Recipes you can make, plus dishes you can only make by pairing food from everyone who's here."
+          : mode === "sauce"
+            ? "Sauces you can make with the current pantry, spices, and garden."
+            : mode === "dessert"
+              ? "Desserts you can make with the current pantry, spices, and garden."
+              : "Recipes you can cook with the current pantry, spices, and garden."}
       </p>
-      {foodUpdatedAt !== undefined ? <PantryStaleNotice createdAt={foodUpdatedAt} /> : null}
-      {kitchens ? <HouseholdBar onChange={() => void load(mode)} /> : null}
-      {eating ? <EatingBar onChange={() => void load(mode)} /> : null}
-      <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-rule bg-card p-1">
+      <PantryStaleNotice createdAt={data.foodUpdatedAt} />
+      {kitchens ? (
+        <HouseholdBar
+          use="ideas"
+          onScope={(on) => {
+            loadGen.current += 1;
+            if (!stash.current) stash.current = home ?? cached;
+            setTogether(on);
+            setBusy(true);
+            setScopeWait(true);
+            setHome((prev) => {
+              const base = prev ?? cached;
+              if (!base) return prev;
+              return { ...base, meals: [], desserts: [], sauces: [], pairing: on };
+            });
+          }}
+          onRevert={(on) => {
+            setTogether(on);
+            setBusy(false);
+            setScopeWait(false);
+            if (stash.current) setHome(stash.current);
+            stash.current = null;
+          }}
+          onChange={() => void refresh(true)}
+        />
+      ) : null}
+      {eating ? <EatingBar onChange={() => void refresh(true)} /> : null}
+      <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl border border-rule bg-card p-1">
         <button type="button" onClick={() => setMode("meal")} className={tabClass("meal")}>
           Recipes
+        </button>
+        <button type="button" onClick={() => setMode("dessert")} className={tabClass("dessert")}>
+          Desserts
         </button>
         <button type="button" onClick={() => setMode("sauce")} className={tabClass("sauce")}>
           Sauces
         </button>
       </div>
-      <AvailableRecipes
-        recipes={recipes}
-        busy={busy}
-        interestedIds={interestedIds}
-        canMark={canMark}
-        onToggle={(id, missing) => void toggle(id, missing)}
-        noun={mode === "sauce" ? "sauce" : "recipe"}
-      />
-      {busy ? (
-        <p className="mt-4 text-sm text-olive">{mode === "sauce" ? "Matching house sauces…" : "Matching the house recipes…"}</p>
-      ) : null}
+      {scopeWait ? (
+        <PageLoading page="available" embed />
+      ) : (
+        <AvailableRecipes
+          recipes={recipes}
+          busy={busy}
+          interestedIds={data.interestedIds}
+          canMark={data.canMark}
+          pairing={data.pairing}
+          onToggle={(id, missing) => void toggle(id, missing)}
+          noun={mode === "sauce" ? "sauce" : mode === "dessert" ? "dessert" : "recipe"}
+        />
+      )}
       {error ? <p className="mt-4 text-sm text-pass">{error}</p> : null}
     </main>
   );

@@ -1,8 +1,8 @@
 export const SUGGEST_KINDS = [
   { id: "youtube", name: "YouTube", hint: "Channel name, @handle, or channel link" },
-  { id: "cook", name: "Cook", hint: "Cook or chef name" },
+  { id: "cook", name: "Chef by name", hint: "Chef name" },
   { id: "instagram", name: "Instagram", hint: "Page name, @handle, or profile link" },
-  { id: "recipe", name: "Recipe", hint: "Dish name" },
+  { id: "recipe", name: "By recipe name", hint: "Recipe name" },
 ] as const;
 
 export type SuggestKind = (typeof SUGGEST_KINDS)[number]["id"];

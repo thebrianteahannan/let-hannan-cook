@@ -47,7 +47,7 @@ export function FoodCard({
 }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-rule bg-card">
-      <div className="food-drag relative h-[70%] shrink-0 cursor-grab active:cursor-grabbing">
+      <div className="relative h-[70%] shrink-0 cursor-grab active:cursor-grabbing">
         <RecipePhoto
           title={food.name}
           cuisine={aisleLook[food.aisle] || (food.aisle === "cuisine" ? food.name : "other")}

@@ -209,7 +209,11 @@ export async function identifyReceipt(images: string[], note = "") {
   if (ollama) return ollama;
   const openai = await readWithOpenAI(images, pasted).catch(() => null);
   if (openai) return openai;
-  const err = new Error("Could not read the order. Check Ollama is running, or try a clearer photo or a fuller paste.");
+  const err = new Error(
+    images.length
+      ? "Those photos don’t look like a grocery receipt. Use Identify the pantry or Identify the fridge for shelf photos."
+      : "Could not read that order. Paste more of the Target, Walmart, or DoorDash text, or photo the paper receipt.",
+  );
   (err as Error & { status: number }).status = 503;
   throw err;
 }

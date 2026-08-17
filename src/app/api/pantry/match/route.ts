@@ -7,7 +7,7 @@ import { bringHints, latestPantryItems } from "@/lib/pantry-store";
 
 const bodySchema = z.object({
   snapshotId: z.number().int().positive().optional(),
-  kind: z.enum(["meal", "sauce"]).optional(),
+  kind: z.enum(["meal", "sauce", "dessert"]).optional(),
 });
 
 export async function POST(request: Request) {
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     const guest = await requireGuest();
     const body = bodySchema.parse(await request.json().catch(() => ({})));
     const pantry = latestPantryItems(guest.id);
-    const recipes = matchPantryRecipes(pantry, body.kind || "meal", (title, ings) => Boolean(recipeAllergyNow(title, ings)));
+    const recipes = matchPantryRecipes(pantry, body.kind || "meal", (title, ings) => Boolean(recipeAllergyNow(title, ings, guest.id)), 40, guest.id);
     const byName = new Map(bringHints(recipes.flatMap((row) => row.missing), guest.id).map((hint) => [hint.name, hint.from]));
     return Response.json({
       recipes: recipes.map((row) => ({

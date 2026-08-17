@@ -4,6 +4,28 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SUGGEST_KINDS, suggestKindLabel, type SuggestKind } from "@/lib/house-suggest";
 
+function YouTubeIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <path
+        fill={on ? "currentColor" : "#FF0000"}
+        d="M23.5 6.2a3.1 3.1 0 0 0-2.2-2.2C19.4 3.5 12 3.5 12 3.5s-7.4 0-9.3.5A3.1 3.1 0 0 0 .5 6.2 32 32 0 0 0 0 12a32 32 0 0 0 .5 5.8 3.1 3.1 0 0 0 2.2 2.2c1.9.5 9.3.5 9.3.5s7.4 0 9.3-.5a3.1 3.1 0 0 0 2.2-2.2A32 32 0 0 0 24 12a32 32 0 0 0-.5-5.8Z"
+      />
+      <path fill={on ? "#5A6B45" : "#fff"} d="M9.75 15.5v-7L16.5 12z" />
+    </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 type Row = {
   id: number;
   guestId: number;
@@ -87,7 +109,7 @@ export default function SuggestionsPage() {
     <main className="mx-auto max-w-lg px-4 pb-10 pt-6">
       <h1 className="font-serif text-4xl">Suggestions</h1>
       <p className="mt-1 text-muted">
-        Ask the house to add a YouTube channel, a cook, an Instagram page, or one recipe. We do not copy recipes off
+        Ask the house to add a YouTube channel, a chef by name, an Instagram page, or one recipe. We do not copy recipes off
         YouTube or Instagram. An admin reviews the list and chooses what to put in.
       </p>
 
@@ -97,9 +119,11 @@ export default function SuggestionsPage() {
             key={row.id}
             type="button"
             onClick={() => setKind(row.id)}
-            className={`min-h-10 rounded-lg px-1 text-xs font-semibold ${kind === row.id ? "bg-olive text-white" : "text-muted"}`}
+            aria-label={row.name}
+            aria-pressed={kind === row.id}
+            className={`grid min-h-10 place-items-center rounded-lg px-1 text-[10px] font-semibold leading-tight sm:text-xs ${kind === row.id ? "bg-olive text-white" : "text-muted"}`}
           >
-            {row.name}
+            {row.id === "youtube" ? <YouTubeIcon on={kind === "youtube"} /> : row.id === "instagram" ? <InstagramIcon /> : row.name}
           </button>
         ))}
       </div>
@@ -123,7 +147,7 @@ export default function SuggestionsPage() {
       {rows === null ? (
         <p className="mt-3 text-sm text-muted">Loading suggestions…</p>
       ) : !rows.length ? (
-        <p className="mt-3 text-sm text-muted">Nothing waiting. Suggest a cook, channel, or recipe above.</p>
+        <p className="mt-3 text-sm text-muted">Nothing waiting. Suggest a chef, channel, or recipe above.</p>
       ) : (
         <ul className="mt-3 divide-y divide-rule rounded-xl border border-rule bg-card">
           {rows.map((row) => (

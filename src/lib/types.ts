@@ -37,6 +37,7 @@ export type RecipeCard = {
 export type InterestedSource = "museum" | "recipes" | "pantry";
 
 export type InterestedEntry = RecipeCard & {
+  guestId: number | null;
   snapshotId: number | null;
   snapshotAt: string | null;
   source: InterestedSource;
@@ -48,6 +49,9 @@ export type InterestedEntry = RecipeCard & {
   bring?: { name: string; from: string }[];
   allergy?: { person: string; allergen: string };
   cookOn: string | null;
+  onMenu: boolean;
+  shares?: { name: string; pct: number }[];
+  togetherPct?: number;
 };
 
 export type Guest = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { FeedBar } from "@/components/FeedBar";
 import { FoodCard } from "@/components/FoodCard";
@@ -12,6 +12,7 @@ import { DESSERT_CATEGORIES } from "@/lib/dessert-catalog";
 import { SAUCE_CATEGORIES } from "@/lib/sauce-catalog";
 import { SNACK_CATEGORIES } from "@/lib/snack-catalog";
 import type { FoodItem, RecipeCard } from "@/lib/types";
+import { loadVoteHome, readVoteCache, watchVoteCache } from "@/lib/vote-cache";
 import { isVoteMode, type VoteMode } from "@/lib/vote-mode-info";
 
 const AISLES = ["All", "produce", "dairy", "meat", "pantry", "spices", "other"];
@@ -19,6 +20,7 @@ type VoteKind = "recipes" | "foods" | "snacks" | "cuisines" | "drinks" | "desser
 
 export function VoteDeck() {
   const router = useRouter();
+  const cached = useSyncExternalStore(watchVoteCache, readVoteCache, () => null);
   const [kind, setKind] = useState<VoteKind>("recipes");
   const [feed, setFeed] = useState("All");
   const [aisle, setAisle] = useState("All");
@@ -33,10 +35,11 @@ export function VoteDeck() {
   const [sauces, setSauces] = useState<FoodItem[] | null>(null);
   const [dessertCat, setDessertCat] = useState("All");
   const [sauceCat, setSauceCat] = useState("All");
-  const [deckKey, setDeckKey] = useState(0);
-  const [mode, setMode] = useState<VoteMode>("all");
-  const [modeCounts, setModeCounts] = useState({ available: 0, cooking: 0, cooked: 0 });
-  const [poolSize, setPoolSize] = useState<number | null>(null);
+  const [pickedMode, setMode] = useState<VoteMode | null>(null);
+  const mode = pickedMode ?? cached?.mode ?? "all";
+  const [modeCounts, setModeCounts] = useState(cached?.counts ?? { available: 0, cooking: 0, cooked: 0 });
+  const [poolSize, setPoolSize] = useState<number | null>(cached?.pool ?? null);
+  const shown = recipes ?? (cached && cached.feed === feed && cached.mode === mode ? cached.recipes : null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
 
@@ -50,16 +53,16 @@ export function VoteDeck() {
   }
 
   const loadRecipes = useCallback(async () => {
-    const res = await fetch(`/api/deck?feed=${encodeURIComponent(feed)}&mode=${encodeURIComponent(mode)}`);
-    if (res.status === 401) {
+    const result = await loadVoteHome(feed, pickedMode ?? readVoteCache()?.mode);
+    if (result === "unauthorized") {
       router.replace("/");
       return;
     }
-    const data = await res.json();
-    setRecipes(data.recipes || []);
-    setPoolSize(typeof data.pool === "number" ? data.pool : null);
-    setDeckKey((k) => k + 1);
-  }, [feed, mode, router]);
+    if (!result) return;
+    setRecipes(result.recipes);
+    setPoolSize(result.pool);
+    setModeCounts(result.counts);
+  }, [feed, pickedMode, router]);
 
   const loadFoods = useCallback(async () => {
     const res = await fetch(`/api/foods/deck?aisle=${encodeURIComponent(aisle)}`);
@@ -69,7 +72,6 @@ export function VoteDeck() {
     }
     const data = await res.json();
     setFoods(data.foods || []);
-    setDeckKey((k) => k + 1);
   }, [aisle, router]);
 
   const loadCuisines = useCallback(async () => {
@@ -80,7 +82,6 @@ export function VoteDeck() {
     }
     const data = await res.json();
     setCuisines(data.categories || []);
-    setDeckKey((k) => k + 1);
   }, [router]);
 
   const loadDrinks = useCallback(async () => {
@@ -91,7 +92,6 @@ export function VoteDeck() {
     }
     const data = await res.json();
     setDrinks(data.drinks || []);
-    setDeckKey((k) => k + 1);
   }, [drinkCat, router]);
 
   const loadSnacks = useCallback(async () => {
@@ -102,7 +102,6 @@ export function VoteDeck() {
     }
     const data = await res.json();
     setSnacks(data.snacks || []);
-    setDeckKey((k) => k + 1);
   }, [snackCat, router]);
 
   const loadDesserts = useCallback(async () => {
@@ -113,7 +112,6 @@ export function VoteDeck() {
     }
     const data = await res.json();
     setDesserts(data.desserts || []);
-    setDeckKey((k) => k + 1);
   }, [dessertCat, router]);
 
   const loadSauces = useCallback(async () => {
@@ -124,7 +122,6 @@ export function VoteDeck() {
     }
     const data = await res.json();
     setSauces(data.sauces || []);
-    setDeckKey((k) => k + 1);
   }, [sauceCat, router]);
 
   useEffect(() => {
@@ -168,7 +165,7 @@ export function VoteDeck() {
   const focused = mode !== "all";
   const ready =
     focused || kind === "recipes"
-      ? recipes
+      ? shown
       : kind === "foods"
         ? foods
         : kind === "snacks"
@@ -185,8 +182,16 @@ export function VoteDeck() {
   }
 
   return (
-    <div className="mx-auto flex house-nav-h max-w-lg flex-col">
-      <VoteModeBar mode={mode} counts={modeCounts} onMode={(next) => void pickMode(next)} />
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-lg flex-1 flex-col">
+      <div className="md:pointer-events-none md:fixed md:left-1/2 md:top-[calc(0.5rem+env(safe-area-inset-top,0px))] md:z-40 md:flex md:h-10 md:w-[min(32rem,calc(100vw-14rem))] md:-translate-x-1/2 md:items-center">
+        <VoteModeBar
+          mode={mode}
+          counts={modeCounts}
+          onMode={(next) => void pickMode(next)}
+          className="md:pointer-events-auto md:mb-0"
+          blurbClassName="md:hidden"
+        />
+      </div>
       {focused ? null : (
       <div className="mb-2 grid grid-cols-4 gap-1 rounded-xl border border-rule bg-card p-1">
         <button
@@ -245,26 +250,31 @@ export function VoteDeck() {
           {focused ? null : <FeedBar feed={feed} onFeed={setFeed} onImported={() => void loadRecipes()} />}
           <div className="min-h-0 flex-1">
             <SwipeDeck
-              key={`recipes-${mode}-${feed}-${deckKey}`}
-              initial={recipes || []}
+              key={`recipes-${mode}-${feed}`}
+              initial={shown || []}
               voteBody={focused ? (item, direction) => ({ recipeId: item.id, direction, mode }) : undefined}
               undoUrl={focused ? `/api/swipe/undo?mode=${mode}` : "/api/swipe/undo"}
+              reload={async () => {
+                const result = await loadVoteHome(feed, pickedMode ?? undefined, true);
+                if (!result || result === "unauthorized") return [];
+                return result.recipes;
+              }}
               emptyTitle={
                 poolSize === 0 && mode === "available"
-                  ? "Nothing available to vote on. Update the pantry first."
+                  ? "Nothing on Ideas to vote on. Update the pantry first."
                   : poolSize === 0 && mode === "cooking"
-                    ? "Nothing on Cooking yet. A house admin marks what we will cook."
+                    ? "Nothing on the menu yet. A house admin adds with Menu+, then moves it to On the menu."
                     : poolSize === 0 && mode === "cooked"
                       ? "Nothing cooked yet. Add dinners on Cooked first."
                       : mode === "available"
-                        ? "You're caught up on what's available."
+                        ? "You're caught up on Ideas."
                         : mode === "cooking"
-                          ? "You're caught up on Cooking."
+                          ? "You're caught up on Menu."
                           : mode === "cooked"
                             ? "You're caught up on Cooked."
                             : "You're caught up for this week."
               }
-              emptyHref={focused ? `/deck?view=board&kind=recipes&mode=${mode}` : "/deck?view=board"}
+              emptyHref={focused ? `/board?kind=recipes&mode=${mode}` : "/board"}
               emptyLink="See how the house voted"
             />
           </div>
@@ -288,7 +298,7 @@ export function VoteDeck() {
           <p className="mb-2 text-sm text-muted">Swipe foods you like or pass. The leaderboards keep score.</p>
           <div className="min-h-0 flex-1">
             <SwipeDeck
-              key={`foods-${aisle}-${deckKey}`}
+              key={`foods-${aisle}`}
               initial={foods || []}
               renderCard={(item) => <FoodCard food={item} />}
               voteUrl="/api/foods/swipe"
@@ -300,7 +310,7 @@ export function VoteDeck() {
                 return (data.foods || []) as FoodItem[];
               }}
               emptyTitle="You're caught up on foods."
-              emptyHref="/deck?view=board&kind=foods"
+              emptyHref="/board?kind=foods"
               emptyLink="See who likes what"
               dragClass="food-drag"
             />
@@ -325,7 +335,7 @@ export function VoteDeck() {
           <p className="mb-2 text-sm text-muted">Swipe snacks you like or pass. The leaderboards keep score.</p>
           <div className="min-h-0 flex-1">
             <SwipeDeck
-              key={`snacks-${snackCat}-${deckKey}`}
+              key={`snacks-${snackCat}`}
               initial={snacks || []}
               renderCard={(item) => <FoodCard food={item} prompt="Do you like this snack?" resolveUrl="/api/snacks/image" />}
               voteUrl="/api/snacks/swipe"
@@ -337,7 +347,7 @@ export function VoteDeck() {
                 return (data.snacks || []) as FoodItem[];
               }}
               emptyTitle="You're caught up on snacks."
-              emptyHref="/deck?view=board&kind=snacks"
+              emptyHref="/board?kind=snacks"
               emptyLink="See who likes what"
               dragClass="food-drag"
             />
@@ -348,7 +358,7 @@ export function VoteDeck() {
           <p className="mb-2 text-sm text-muted">Swipe cuisines you like or pass. The leaderboards keep score.</p>
           <div className="min-h-0 flex-1">
             <SwipeDeck
-              key={`cuisines-${deckKey}`}
+              key="cuisines"
               initial={cuisines || []}
               renderCard={(item) => <FoodCard food={item} prompt="Do you like this kind of cooking?" resolveUrl="/api/categories/image" />}
               voteUrl="/api/categories/swipe"
@@ -360,7 +370,7 @@ export function VoteDeck() {
                 return (data.categories || []) as FoodItem[];
               }}
               emptyTitle="You're caught up on cuisines."
-              emptyHref="/deck?view=board&kind=cuisines"
+              emptyHref="/board?kind=cuisines"
               emptyLink="See who likes what"
               dragClass="food-drag"
             />
@@ -385,7 +395,7 @@ export function VoteDeck() {
           <p className="mb-2 text-sm text-muted">Swipe drinks you like or pass. No alcohol in this deck.</p>
           <div className="min-h-0 flex-1">
             <SwipeDeck
-              key={`drinks-${drinkCat}-${deckKey}`}
+              key={`drinks-${drinkCat}`}
               initial={drinks || []}
               renderCard={(item) => <FoodCard food={item} prompt="Do you like this drink?" resolveUrl="/api/drinks/image" />}
               voteUrl="/api/drinks/swipe"
@@ -397,7 +407,7 @@ export function VoteDeck() {
                 return (data.drinks || []) as FoodItem[];
               }}
               emptyTitle="You're caught up on drinks."
-              emptyHref="/deck?view=board&kind=drinks"
+              emptyHref="/board?kind=drinks"
               emptyLink="See who likes what"
               dragClass="food-drag"
             />
@@ -422,7 +432,7 @@ export function VoteDeck() {
           <p className="mb-2 text-sm text-muted">Swipe sauces you like or pass. The leaderboards keep score.</p>
           <div className="min-h-0 flex-1">
             <SwipeDeck
-              key={`sauces-${sauceCat}-${deckKey}`}
+              key={`sauces-${sauceCat}`}
               initial={sauces || []}
               renderCard={(item) => <FoodCard food={item} prompt="Do you like this sauce?" resolveUrl="/api/sauces/image" />}
               voteUrl="/api/sauces/swipe"
@@ -434,7 +444,7 @@ export function VoteDeck() {
                 return (data.sauces || []) as FoodItem[];
               }}
               emptyTitle="You're caught up on sauces."
-              emptyHref="/deck?view=board&kind=sauces"
+              emptyHref="/board?kind=sauces"
               emptyLink="See who likes what"
               dragClass="food-drag"
             />
@@ -459,7 +469,7 @@ export function VoteDeck() {
           <p className="mb-2 text-sm text-muted">Swipe desserts you like or pass. The leaderboards keep score.</p>
           <div className="min-h-0 flex-1">
             <SwipeDeck
-              key={`desserts-${dessertCat}-${deckKey}`}
+              key={`desserts-${dessertCat}`}
               initial={desserts || []}
               renderCard={(item) => <FoodCard food={item} prompt="Do you like this dessert?" resolveUrl="/api/desserts/image" />}
               voteUrl="/api/desserts/swipe"
@@ -471,7 +481,7 @@ export function VoteDeck() {
                 return (data.desserts || []) as FoodItem[];
               }}
               emptyTitle="You're caught up on desserts."
-              emptyHref="/deck?view=board&kind=desserts"
+              emptyHref="/board?kind=desserts"
               emptyLink="See who likes what"
               dragClass="food-drag"
             />

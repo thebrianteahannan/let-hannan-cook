@@ -1,67 +1,73 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, KeyboardEvent, PointerEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { CookedRows, type CookedRow } from "@/components/CookedRows";
 import { CookedSuggest } from "@/components/CookedSuggest";
-import { HouseholdBar } from "@/components/HouseholdBar";
+import { HouseholdBar, useTogether } from "@/components/HouseholdBar";
 import { PageLoading } from "@/components/PageLoading";
 import { RecipePhoto } from "@/components/RecipePhoto";
 import { RecipeReadout, type RecipeMatchInfo } from "@/components/RecipeReadout";
+import { loadCookedHome, readCookedCache, watchCookedCache, writeCookedCache, type CookedHome, type CookedPick } from "@/lib/cooked-cache";
 import { useKeepSpot } from "@/lib/keep-spot";
 import type { RecipeCard } from "@/lib/types";
 
 type MuseumEntry = CookedRow;
-type MuseumPick = { id: number; title: string; cuisine: string; imageUrl: string; cookTimeMin: number };
 
 export default function MuseumPage() {
   const router = useRouter();
-  const [recipes, setRecipes] = useState<MuseumEntry[] | null>(null);
-  const [catalog, setCatalog] = useState<MuseumPick[]>([]);
+  const cached = useSyncExternalStore(watchCookedCache, readCookedCache, () => null);
+  const [home, setHome] = useState<CookedHome | null>(null);
   const [draft, setDraft] = useState("");
   const [highlight, setHighlight] = useState(-1);
   const [detail, setDetail] = useState<MuseumEntry | null>(null);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
-  const [want, setWant] = useState<Set<number>>(new Set());
-  const [canMark, setCanMark] = useState(false);
   const [all, setAll] = useState(true);
   const [category, setCategory] = useState("");
   const [dragId, setDragId] = useState<number | null>(null);
   const [kitchens, setKitchens] = useState(false);
+  const [together, setTogether] = useTogether();
   const [ideas, setIdeas] = useState(false);
   const [idea, setIdea] = useState<{ recipe: RecipeCard; match: RecipeMatchInfo } | null>(null);
   const listRef = useRef<MuseumEntry[]>([]);
   const dragIdRef = useRef<number | null>(null);
+  const data = home ?? cached;
+  const recipes = data?.recipes || null;
+  const catalog = data?.catalog || [];
+  const want = new Set(data?.interestedIds || []);
+  const canMark = Boolean(data?.canMark);
   useKeepSpot(Boolean(idea || detail));
 
-  function applyList(list: MuseumEntry[]) {
-    listRef.current = list;
-    setRecipes(list);
+  function applyMuseum(next: { recipes?: MuseumEntry[]; catalog?: CookedPick[] }) {
+    setHome((prev) => {
+      const base = prev ?? cached ?? { recipes: [], catalog: [], interestedIds: [], canMark: false };
+      const merged = { ...base, recipes: next.recipes || base.recipes, catalog: next.catalog || base.catalog };
+      listRef.current = merged.recipes;
+      writeCookedCache(merged);
+      return merged;
+    });
   }
 
-  async function load() {
-    const [museum, interested] = await Promise.all([
-      fetch("/api/museum"),
-      fetch("/api/pantry/interested"),
-    ]);
-    if (museum.status === 401) {
+  async function load(force = false) {
+    const result = await loadCookedHome(force);
+    if (result === "unauthorized") {
       router.replace("/");
       return;
     }
-    const data = await museum.json();
-    applyList((data.recipes || []) as MuseumEntry[]);
-    setCatalog(data.catalog || []);
-    if (interested.ok) {
-      const wantData = await interested.json();
-      setWant(new Set((wantData.recipes || []).filter((r: { snapshotId: number | null }) => r.snapshotId == null).map((r: { id: number }) => r.id)));
-      setCanMark(Boolean(wantData.canMark));
+    if (result) {
+      listRef.current = result.recipes;
+      setHome(result);
     }
   }
 
   useEffect(() => {
     void load();
   }, [router]);
+
+  useEffect(() => {
+    if (data) listRef.current = data.recipes;
+  }, [data]);
 
   const have = new Set((recipes || []).map((r) => r.id));
   const categories = useMemo(() => {
@@ -122,8 +128,7 @@ export default function MuseumPage() {
     }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not add to cooked");
-    applyList((data.recipes || []) as MuseumEntry[]);
-    setCatalog(data.catalog || []);
+    applyMuseum({ recipes: (data.recipes || []) as MuseumEntry[], catalog: data.catalog || [] });
     setDraft("");
     setHighlight(-1);
   }
@@ -144,17 +149,21 @@ export default function MuseumPage() {
       const data = await res.json();
       throw new Error(data.error || "Could not update");
     }
-    setWant((prev) => {
-      const next = new Set(prev);
-      if (has) next.delete(id);
-      else next.add(id);
+    setHome((prev) => {
+      const base = prev ?? cached;
+      if (!base) return prev;
+      const next = {
+        ...base,
+        interestedIds: has ? base.interestedIds.filter((row) => row !== id) : [id, ...base.interestedIds.filter((row) => row !== id)],
+      };
+      writeCookedCache(next);
       return next;
     });
   }
 
   async function rateRecipe(id: number, stars: number) {
     setError("");
-    applyList(listRef.current.map((row) => (row.id === id ? { ...row, myStars: stars } : row)));
+    applyMuseum({ recipes: listRef.current.map((row) => (row.id === id ? { ...row, myStars: stars } : row)) });
     const res = await fetch("/api/museum", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -162,8 +171,7 @@ export default function MuseumPage() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not save stars");
-    applyList((data.recipes || []) as MuseumEntry[]);
-    setCatalog(data.catalog || catalog);
+    applyMuseum({ recipes: (data.recipes || []) as MuseumEntry[], catalog: data.catalog || catalog });
   }
 
   async function removeRecipe(id: number) {
@@ -175,8 +183,7 @@ export default function MuseumPage() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not remove from cooked");
-    applyList((data.recipes || []) as MuseumEntry[]);
-    setCatalog(data.catalog || []);
+    applyMuseum({ recipes: (data.recipes || []) as MuseumEntry[], catalog: data.catalog || [] });
     if (detail?.id === id) setDetail(null);
   }
 
@@ -190,7 +197,7 @@ export default function MuseumPage() {
     const next = [...current];
     const [row] = next.splice(from, 1);
     next.splice(to, 0, row);
-    applyList(next);
+    applyMuseum({ recipes: next });
   }
 
   async function saveOrder(list: MuseumEntry[]) {
@@ -201,8 +208,7 @@ export default function MuseumPage() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Could not save the order");
-    applyList((data.recipes || list) as MuseumEntry[]);
-    setCatalog(data.catalog || catalog);
+    applyMuseum({ recipes: (data.recipes || list) as MuseumEntry[], catalog: data.catalog || catalog });
   }
 
   function onHandlePointerDown(id: number, e: PointerEvent<HTMLSpanElement>) {
@@ -281,14 +287,16 @@ export default function MuseumPage() {
           <button
             type="button"
             onClick={() => setKitchens((on) => !on)}
-            aria-label={kitchens ? "Hide kitchens" : "Kitchens"}
+            aria-label={kitchens ? "Hide family" : together ? "Family, together" : "Family"}
             aria-pressed={kitchens}
-            className={`grid h-10 w-10 place-items-center rounded-xl border ${kitchens ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
+            className={`grid h-10 w-10 place-items-center rounded-xl border ${together ? "border-olive bg-olive text-white" : kitchens ? "border-olive bg-card text-olive" : "border-rule bg-card text-muted"}`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M4 11.5 12 5l8 6.5" />
-              <path d="M6.5 10.5V19h11v-8.5" />
-              <path d="M10 19v-5h4v5" />
+              <circle cx="7.2" cy="7" r="2" />
+              <circle cx="16.8" cy="7" r="2" />
+              <path d="M4.6 18.5v-6.2c0-1 .8-1.8 1.8-1.8h.8" />
+              <path d="M19.4 18.5v-6.2c0-1-.8-1.8-1.8-1.8h-.8" />
+              <path d="M7.2 12.3h9.6" />
             </svg>
           </button>
           <button
@@ -324,7 +332,14 @@ export default function MuseumPage() {
         </div>
       </div>
       <p className="mt-1 text-muted">Recipes the house has already made. After dinner, tap stars so we know what to make again.</p>
-      {kitchens ? <HouseholdBar use="cooked" onChange={() => void load()} /> : null}
+      {kitchens ? (
+        <HouseholdBar
+          use="cooked"
+          onScope={setTogether}
+          onRevert={setTogether}
+          onChange={() => void load(true)}
+        />
+      ) : null}
       {ideas ? (
         <CookedSuggest
           onPick={(id) => void openIdea(id).catch((err) => setError(err instanceof Error ? err.message : "Could not open recipe"))}
@@ -388,7 +403,7 @@ export default function MuseumPage() {
       {note ? <p className="mt-2 text-sm text-olive">{note}</p> : null}
 
       {!recipes.length ? (
-        <p className="mt-6 text-sm text-muted">Nothing cooked yet from the kitchens that are on. Search a recipe you have cooked and add it.</p>
+        <p className="mt-6 text-sm text-muted">Nothing cooked yet from the family that's here. Search a recipe you have cooked and add it.</p>
       ) : !all && !category ? (
         <div className="mt-5 grid grid-cols-2 gap-2">
           {categories.map(([name, { count, sample }]) => (
@@ -467,13 +482,13 @@ export default function MuseumPage() {
             void load();
           }}
           onPantryChange={(next) => {
-            applyList(
-              listRef.current.map((row) =>
+            applyMuseum({
+              recipes: listRef.current.map((row) =>
                 row.id === open.id
                   ? { ...row, missing: next.missing, cookCost: next.cookCost ?? row.cookCost, shopCost: next.shopCost ?? row.shopCost }
                   : row,
               ),
-            );
+            });
           }}
         />
       </main>

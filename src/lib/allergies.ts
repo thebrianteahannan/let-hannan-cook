@@ -1,6 +1,6 @@
 import { recipeAllergy, tidyAllergy, type AllergyHit, type AllergyPerson } from "@/lib/allergy-names";
 import { getDb } from "@/lib/db";
-import { listKitchens } from "@/lib/household";
+import { justMineKitchen, listKitchens } from "@/lib/household";
 
 export { recipeAllergy, tidyAllergy };
 export type { AllergyHit };
@@ -41,14 +41,16 @@ export function setEatingOn(id: number, on: boolean) {
   return listKitchens();
 }
 
-export function presentAllergies(): AllergyPerson[] {
+export function presentAllergies(viewerId?: number): AllergyPerson[] {
   const byGuest = allergiesByGuest();
+  const mine = justMineKitchen(viewerId);
   return listKitchens()
     .filter((k) => k.eatingOn)
+    .filter((k) => !mine || k.id === viewerId)
     .map((k) => ({ id: k.id, displayName: k.displayName, names: byGuest.get(k.id) || [] }))
     .filter((row) => row.names.length);
 }
 
-export function recipeAllergyNow(title: string, ingredients: string[]): AllergyHit | null {
-  return recipeAllergy(title, ingredients, presentAllergies());
+export function recipeAllergyNow(title: string, ingredients: string[], viewerId?: number): AllergyHit | null {
+  return recipeAllergy(title, ingredients, presentAllergies(viewerId));
 }

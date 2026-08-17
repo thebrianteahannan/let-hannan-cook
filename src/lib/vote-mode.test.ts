@@ -14,4 +14,8 @@ describe("vote modes", () => {
   it("drops recipes you already swiped in that mode", () => {
     assert.deepEqual(remainingIds([3, 1, 2, 4], [2, 3]), [1, 4]);
   });
+
+  it("keeps the next short stack in order", () => {
+    assert.deepEqual(remainingIds([8, 3, 5, 1, 9], [3]).slice(0, 3), [8, 5, 1]);
+  });
 });

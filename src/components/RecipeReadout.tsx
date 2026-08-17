@@ -291,7 +291,7 @@ export function RecipeReadout({
             onClick={onToggle}
             className={`h-10 flex-1 rounded-xl text-sm font-semibold ${interested ? "bg-olive text-white" : "border border-rule bg-card"}`}
           >
-            {interested ? "Cooking ✓" : "Cooking"}
+            {interested ? "Menu ✓" : "Menu+"}
           </button>
         ) : null}
       </div>

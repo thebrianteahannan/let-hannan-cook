@@ -8,6 +8,7 @@ import { ensureSnacks } from "@/lib/snacks";
 import { ensureDrinks } from "@/lib/drinks";
 import { ensureDesserts } from "@/lib/desserts";
 import { ensureSauces } from "@/lib/sauces";
+import { ensureDessertRecipes } from "@/lib/dessert-recipes";
 import { ensureHouseSauceRecipes } from "@/lib/sauce-recipes";
 import { ensureCategories } from "@/lib/categories";
 
@@ -64,6 +65,7 @@ async function runSync(force: boolean) {
   ensureDesserts();
   ensureSauces();
   ensureHouseSauceRecipes();
+  ensureDessertRecipes();
   ensureCategories();
   const mealDone = syncNamed(SYNC);
   const forkDone = syncNamed(FORKIFY);

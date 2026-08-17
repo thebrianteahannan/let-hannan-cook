@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 import { DRINKS } from "@/lib/drink-catalog";
 import { wikiFoodImage } from "@/lib/providers/wiki-image";
+import { DECK_PAGE } from "@/lib/swipe";
 import { computePopularity } from "@/lib/week-plan";
 import type { Direction, FoodItem } from "@/lib/types";
 
@@ -24,9 +25,10 @@ export function drinkDeckFor(guestId: number, category?: string): FoodItem[] {
       `SELECT id, name, category, image_url AS imageUrl FROM drinks
        WHERE id NOT IN (SELECT drink_id FROM drink_swipes WHERE guest_id = ?)
          ${useCat ? "AND category = ?" : ""}
-       ORDER BY RANDOM()`,
+       ORDER BY RANDOM()
+       LIMIT ?`,
     )
-    .all(...(useCat ? [guestId, category] : [guestId])) as { id: number; name: string; category: string; imageUrl: string }[];
+    .all(...(useCat ? [guestId, category, DECK_PAGE] : [guestId, DECK_PAGE])) as { id: number; name: string; category: string; imageUrl: string }[];
   return rows.map(toDrink);
 }
 

@@ -1,8 +1,9 @@
 import type { InterestedEntry } from "@/lib/types";
 
-const KEY = "lhc-cooking";
+const KEY = "lhc-cooking-v5";
 const listeners = new Set<() => void>();
 let snapshot: InterestedEntry[] | null | undefined;
+let loadedAt = 0;
 
 function asList(raw: unknown): InterestedEntry[] | null {
   if (!Array.isArray(raw)) return null;
@@ -11,7 +12,7 @@ function asList(raw: unknown): InterestedEntry[] | null {
   }
   return raw.map((row) => {
     const item = row as InterestedEntry;
-    return { ...item, missing: item.missing || [], ingredients: item.ingredients || [] };
+    return { ...item, missing: item.missing || [], ingredients: item.ingredients || [], onMenu: Boolean(item.onMenu) };
   });
 }
 
@@ -28,6 +29,7 @@ export function readCookingCache(): InterestedEntry[] | null {
 
 export function writeCookingCache(recipes: InterestedEntry[]) {
   snapshot = recipes;
+  loadedAt = Date.now();
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(KEY, JSON.stringify(recipes));
@@ -36,6 +38,10 @@ export function writeCookingCache(recipes: InterestedEntry[]) {
     }
   }
   listeners.forEach((fn) => fn());
+}
+
+export function cookingCacheTime() {
+  return loadedAt;
 }
 
 export function watchCookingCache(onStoreChange: () => void) {

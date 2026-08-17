@@ -75,7 +75,7 @@ export function RecipePhoto({
     <div className={`relative h-full w-full overflow-hidden ${className}`}>
       {show ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={title} className="h-full w-full object-cover" onError={onError} />
+        <img src={src} alt={title} draggable={false} className="h-full w-full select-none object-cover" onError={onError} />
       ) : (
         <RecipeHero title={title} cuisine={cuisine} />
       )}

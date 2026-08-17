@@ -54,7 +54,7 @@ export function EatingBar({ onChange }: { onChange?: () => void }) {
     <section className="mt-4 rounded-xl border border-rule bg-card p-3">
       <p className="text-xs font-semibold uppercase tracking-wide text-olive">Who's eating</p>
       <p className="mt-1 text-sm text-muted">
-        {here.length ? `Considering ${here.map((row) => row.displayName).join(", ")}.` : "Nobody is marked as here."} Turn someone off if they're out — their allergies won't block dinner. We sort Available toward how the people here like to eat.
+        {here.length ? `Considering ${here.map((row) => row.displayName).join(", ")}.` : "Nobody is marked as here."} Turn someone off if they're out — their allergies won't block dinner. We sort Ideas toward how the people here like to eat.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {house.kitchens.map((person) => (

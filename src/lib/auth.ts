@@ -98,7 +98,7 @@ export function ensureAdminGuest() {
   const db = getDb();
   const row = db.prepare("SELECT id FROM guests WHERE is_host = 1 ORDER BY id LIMIT 1").get() as { id: number } | undefined;
   if (row) return row.id;
-  const result = db.prepare("INSERT INTO guests (display_name, is_host, pin) VALUES (?, 1, ?)").run(uniqueName("Admin"), "");
+  const result = db.prepare("INSERT INTO guests (display_name, is_host, pin, kitchen_on) VALUES (?, 1, ?, 0)").run(uniqueName("Admin"), "");
   return Number(result.lastInsertRowid);
 }
 

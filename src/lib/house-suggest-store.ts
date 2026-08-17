@@ -105,7 +105,7 @@ export function addHouseSuggestion(
   image?: { bytes: Buffer; type: string },
 ) {
   const kind = asSuggestKind(rawKind);
-  if (!kind) throw fail("Pick YouTube, a cook, Instagram, or a recipe", 400);
+  if (!kind) throw fail("Pick YouTube, a chef, Instagram, or a recipe", 400);
   if (image && kind !== "recipe") throw fail("Photos are only for a recipe suggestion", 400);
   const { name, url } = splitName(kind, rawName || (image ? "Suggest this recipe" : ""));
   const db = getDb();

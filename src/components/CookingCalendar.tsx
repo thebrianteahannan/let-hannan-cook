@@ -93,7 +93,7 @@ export function CookingCalendar({
           )}
           <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-olive">Add a dish</p>
           {!recipes.length ? (
-            <p className="mt-2 text-sm text-muted">Mark something Cooking first.</p>
+            <p className="mt-2 text-sm text-muted">Add something to Menu first.</p>
           ) : (
             <ul className="mt-2 divide-y divide-rule">
               {recipes.map((row) => {

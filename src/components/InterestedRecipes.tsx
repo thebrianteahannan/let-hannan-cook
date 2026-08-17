@@ -19,15 +19,19 @@ export function InterestedRecipes({
   busy,
   onToggle,
   onCookDay,
+  onMove,
   canMark = false,
   showTitle = true,
+  section = "menu",
 }: {
   recipes: InterestedEntry[];
   busy: boolean;
   onToggle: (id: number, snapshotId: number | null) => void;
   onCookDay?: (id: number, snapshotId: number | null, cookOn: string | null) => void;
+  onMove?: (id: number, snapshotId: number | null, onMenu: boolean) => void;
   canMark?: boolean;
   showTitle?: boolean;
+  section?: "interested" | "menu";
 }) {
   const [detail, setDetail] = useState<InterestedEntry | null>(null);
   useKeepSpot(Boolean(detail));
@@ -49,12 +53,16 @@ export function InterestedRecipes({
   return (
     <>
     <section hidden={Boolean(open)} className="mt-5">
-      {showTitle ? <h2 className="font-serif text-2xl">Cooking</h2> : null}
+      {showTitle ? <h2 className="font-serif text-2xl">Menu</h2> : null}
       {!recipes.length ? (
         <p className="mt-3 text-sm text-muted">
-          {canMark
-            ? "Mark recipes from Recipes, Cooked, or Available and they will show up here."
-            : "When a house admin marks what we will cook, those recipes show up here."}
+          {section === "interested"
+            ? canMark
+              ? "Tap Menu+ on Recipes, Cooked, or Ideas. Then move a dish to On the menu when you will make it."
+              : "When a house admin taps Menu+, those recipes wait here until someone moves them to On the menu."
+            : canMark
+              ? "Move a dish here from Interested when you will make it."
+              : "Dishes the house is actually going to make."}
         </p>
       ) : (
         <div className="mt-3 space-y-5">
@@ -77,6 +85,17 @@ export function InterestedRecipes({
                           {row.cookTimeMin} min · {row.cuisine}
                         </p>
                         <RecipeCostLine cook={row.cookCost} shop={row.shopCost} />
+                        {row.shares?.length ? (
+                          <p className="text-xs text-muted">
+                            {row.shares.map((share) => `${share.name} ${share.pct}%`).join(" · ")}
+                            {row.togetherPct != null ? (
+                              <>
+                                {" · "}
+                                <span className="text-olive">Together {row.togetherPct}%</span>
+                              </>
+                            ) : null}
+                          </p>
+                        ) : null}
                         {row.allergy ? (
                           <p className="text-xs text-pass">
                             Skip for {row.allergy.person} — allergic to {row.allergy.allergen}
@@ -90,17 +109,29 @@ export function InterestedRecipes({
                       </div>
                     </button>
                     {canMark ? (
+                    <span className="flex shrink-0 flex-col gap-1 self-center">
+                    {onMove ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onMove(row.id, row.snapshotId, section !== "menu")}
+                      className="text-sm font-semibold text-olive"
+                    >
+                      {section === "menu" ? "Interested" : "On the menu"}
+                    </button>
+                    ) : null}
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => onToggle(row.id, row.snapshotId)}
-                      className="shrink-0 self-center text-sm font-semibold text-pass"
+                      className="text-sm font-semibold text-pass"
                     >
                       Remove
                     </button>
+                    </span>
                     ) : null}
                     </div>
-                    {onCookDay ? (
+                    {onCookDay && section === "menu" ? (
                       <CookDayChips cookOn={row.cookOn} onPick={(date) => onCookDay(row.id, row.snapshotId, date)} />
                     ) : null}
                   </li>

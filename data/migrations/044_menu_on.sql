@@ -1,0 +1,1 @@
+ALTER TABLE pantry_interested ADD COLUMN on_menu INTEGER NOT NULL DEFAULT 1;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { RecipePhoto } from "@/components/RecipePhoto";
 import { RecipeCostLine, RecipeReadout, type RecipeMatchInfo } from "@/components/RecipeReadout";
+import { decodeHtml } from "@/lib/format";
 import { useKeepSpot } from "@/lib/keep-spot";
 import type { RecipeCard } from "@/lib/types";
 
@@ -18,8 +19,9 @@ export type PantryRecipe = {
   shopCost: number;
   coverage: number;
   canMake: boolean;
-  bring?: { name: string; from: string }[];
   eatHint?: string;
+  bring?: { name: string; from: string }[];
+  paired?: boolean;
 };
 
 export function AvailableRecipes({
@@ -29,20 +31,23 @@ export function AvailableRecipes({
   onToggle,
   canMark = false,
   noun = "recipe",
+  pairing = false,
 }: {
   recipes: PantryRecipe[];
   busy: boolean;
   interestedIds: number[];
   onToggle: (id: number, missing: string[]) => void;
   canMark?: boolean;
-  noun?: "recipe" | "sauce";
+  noun?: "recipe" | "sauce" | "dessert";
+  pairing?: boolean;
 }) {
   const [detail, setDetail] = useState<RecipeCard | null>(null);
   const [detailMatch, setDetailMatch] = useState<RecipeMatchInfo | null>(null);
   const [opening, setOpening] = useState(false);
   useKeepSpot(Boolean(detail));
   const ready = recipes.filter((row) => row.canMake).length;
-  const plural = noun === "sauce" ? "sauces" : "recipes";
+  const paired = recipes.filter((row) => row.paired).length;
+  const plural = noun === "sauce" ? "sauces" : noun === "dessert" ? "desserts" : "recipes";
 
   async function openRecipe(id: number) {
     setOpening(true);
@@ -62,41 +67,50 @@ export function AvailableRecipes({
     <>
     <section hidden={Boolean(detail)} className="mt-5">
       <p className="text-sm text-muted">
-        {ready} ready now · {recipes.length} {plural} with what you have
+        {pairing
+          ? `${ready} ready now · ${paired} ${plural} only by pairing`
+          : `${ready} ready now · ${recipes.length} ${plural} with what you have`}
       </p>
       <p className="text-sm text-muted">
-        Tap a {noun} to read it.{canMark ? " Mark ones we will cook." : ""}
+        Tap a {noun} to read it.{canMark ? " Tap Menu+ to add them." : ""}
       </p>
       {opening ? <p className="mt-2 text-sm text-olive">Opening {noun}…</p> : null}
       {!recipes.length ? (
         <p className="mt-3 text-muted">
-          {noun === "sauce"
-            ? "Nothing close yet. Add more items on Pantry, or pull sauce sources in Admin."
-            : "Nothing close yet. Add more items on Pantry, or turn on another kitchen."}
+          {pairing
+            ? "Nothing you can make from your food or by pairing yet. Add items on My Food."
+            : noun === "sauce"
+              ? "Nothing close yet. Add more items on My Food, or pull sauce sources in Admin."
+              : noun === "dessert"
+                ? "Nothing close yet. Add more items on My Food, or browse Desserts on Recipes."
+                : "Nothing close yet. Add more items on My Food, or cook Together with the family."}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-rule rounded-xl border border-rule bg-card">
-          {recipes.map((row) => (
-            <li key={row.id} className="flex gap-3 p-2">
-              <button type="button" onClick={() => void openRecipe(row.id)} className="flex min-w-0 flex-1 gap-3 text-left">
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg">
-                  <RecipePhoto title={row.title} cuisine={row.cuisine} imageUrl={row.imageUrl} compact />
+        <ul className="mt-3 grid grid-cols-2 gap-2">
+          {recipes.map((row) => {
+            const title = decodeHtml(row.title);
+            return (
+            <li key={row.id} className="overflow-hidden rounded-xl border border-rule bg-card">
+              <button type="button" onClick={() => void openRecipe(row.id)} className="block w-full text-left">
+                <div className="h-24 w-full overflow-hidden">
+                  <RecipePhoto title={title} cuisine={row.cuisine} imageUrl={row.imageUrl} compact />
                 </div>
-                <div className="min-w-0">
-                  <p className="font-serif text-lg leading-tight">{row.title}</p>
-                  {row.eatHint ? <p className="text-xs text-olive">{row.eatHint}</p> : null}
-                  <p className="text-xs text-muted">
-                    {row.canMake ? "You have everything" : `Have ${row.have.length} · need ${row.missing.length} more`}
+                <div className="px-2 py-2">
+                  <p className="font-serif text-base leading-tight">{title}</p>
+                  {row.eatHint ? <p className="mt-0.5 truncate text-xs text-olive">{row.eatHint}</p> : null}
+                  <p className="mt-0.5 text-xs text-muted">
+                    {row.canMake ? "Ready" : `Need ${row.missing.length}`}
+                    {row.paired ? " · pairing" : ""}
                     {` · ${row.cookTimeMin} min`}
                   </p>
                   <RecipeCostLine cook={row.cookCost} shop={row.shopCost} />
                   {row.missing.length ? (
                     <p className="truncate text-xs text-pass">
-                      Missing: {row.missing.slice(0, 6).join(", ")}
-                      {row.bring?.length ? ` · ${row.bring[0].from} can bring ${row.bring[0].name}` : ""}
+                      {row.missing.slice(0, 3).join(", ")}
+                      {row.bring?.length ? ` · ${row.bring[0].from}` : ""}
                     </p>
                   ) : (
-                    <p className="text-xs text-olive">Ready to cook</p>
+                    <p className="text-xs text-olive">You have everything</p>
                   )}
                 </div>
               </button>
@@ -105,17 +119,18 @@ export function AvailableRecipes({
                 type="button"
                 disabled={busy}
                 onClick={() => onToggle(row.id, row.missing)}
-                className={`shrink-0 self-center rounded-full px-2 py-1 text-xs font-semibold ${
+                className={`mx-2 mb-2 w-[calc(100%-1rem)] rounded-full px-2 py-1 text-xs font-semibold ${
                   interestedIds.includes(row.id) ? "bg-olive text-white" : "border border-rule"
                 }`}
               >
-                {interestedIds.includes(row.id) ? "Cooking ✓" : "Cooking"}
+                {interestedIds.includes(row.id) ? "Menu ✓" : "Menu+"}
               </button>
               ) : interestedIds.includes(row.id) ? (
-                <span className="shrink-0 self-center rounded-full bg-olive px-2 py-1 text-xs font-semibold text-white">Cooking ✓</span>
+                <span className="mx-2 mb-2 block rounded-full bg-olive px-2 py-1 text-center text-xs font-semibold text-white">Menu ✓</span>
               ) : null}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </section>

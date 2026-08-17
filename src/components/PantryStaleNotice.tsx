@@ -5,7 +5,7 @@ import { foodSnapshotAgeDays, foodSnapshotNeedsUpdate } from "@/lib/pantry-fresh
 
 export function PantryStaleNotice({
   createdAt,
-  href = "/pantry",
+  href = "/pantry?add=fridge",
   onUpdate,
 }: {
   createdAt: string | null;
@@ -29,11 +29,11 @@ export function PantryStaleNotice({
       </p>
       {onUpdate ? (
         <button type="button" onClick={onUpdate} className="mt-3 h-10 w-full rounded-xl bg-terracotta text-sm font-semibold text-white">
-          Add a new snapshot
+          Photograph the fridge
         </button>
       ) : (
         <Link href={href} className="mt-3 flex h-10 items-center justify-center rounded-xl bg-terracotta text-sm font-semibold text-white">
-          Update pantry
+          Photograph the fridge
         </Link>
       )}
     </section>

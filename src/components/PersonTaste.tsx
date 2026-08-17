@@ -2,7 +2,7 @@ import type { TasteProfile } from "@/lib/taste-profile";
 
 export function PersonTaste({ taste, mine = false }: { taste: TasteProfile; mine?: boolean }) {
   if (!taste.votes) {
-    return <p className="mt-2 text-xs text-muted">No votes yet — swipe on Vote and this fills in.</p>;
+    return <p className="mt-2 text-xs text-muted">No votes yet — swipe and this fills in.</p>;
   }
   if (!taste.likes.length && !taste.skips.length) {
     return <p className="mt-2 text-xs text-muted">{taste.line || (mine ? "Not enough votes yet to sketch how you eat." : "Not enough votes yet to sketch how they eat.")}</p>;

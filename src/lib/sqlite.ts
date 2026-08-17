@@ -16,7 +16,8 @@ export type Db = {
 
 export function openSqlite(file: string): Db {
   const raw = new DatabaseSync(file);
-  raw.exec("PRAGMA journal_mode = WAL");
+  raw.exec("PRAGMA busy_timeout = 5000");
+  raw.exec("PRAGMA journal_mode = DELETE");
   raw.exec("PRAGMA foreign_keys = ON");
   return {
     exec: (sql) => {

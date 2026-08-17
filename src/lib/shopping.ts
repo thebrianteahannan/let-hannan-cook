@@ -119,7 +119,7 @@ function sortLines(items: ShopLine[]) {
 
 function neededFromInterested(catalog: ShopCatalogItem[]): ShopLine[] {
   const byRecipe = new Map<number, { title: string; missing: Set<string> }>();
-  for (const entry of listInterestedRecipes()) {
+  for (const entry of listInterestedRecipes().filter((row) => row.onMenu)) {
     const cur = byRecipe.get(entry.id) || { title: entry.title, missing: new Set<string>() };
     for (const name of entry.missing) cur.missing.add(name);
     byRecipe.set(entry.id, cur);

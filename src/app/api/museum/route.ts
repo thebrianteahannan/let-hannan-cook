@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { requireGuest } from "@/lib/auth";
 import { jsonError } from "@/lib/http";
+import { listInterestedRecipes } from "@/lib/interested";
 import { addToMuseum, cookedRatingFor, listMuseum, museumCatalog, museumMineIds, rateCooked, removeFromMuseum, reorderMuseum, setMuseumCookedOn } from "@/lib/museum";
 
 const bodySchema = z.object({ recipeId: z.number().int().positive() });
@@ -16,7 +17,15 @@ export async function GET(request: Request) {
     const guest = await requireGuest();
     const id = Number(new URL(request.url).searchParams.get("recipeId") || 0);
     if (id) return Response.json(cookedRatingFor(id, guest.id));
-    return Response.json({ recipes: listMuseum(guest.id), catalog: museumCatalog(guest.id), mineIds: museumMineIds(guest.id) });
+    return Response.json({
+      recipes: listMuseum(guest.id),
+      catalog: museumCatalog(guest.id),
+      mineIds: museumMineIds(guest.id),
+      interestedIds: listInterestedRecipes(guest.id)
+        .filter((row) => row.snapshotId == null)
+        .map((row) => row.id),
+      canMark: guest.isHost,
+    });
   } catch (error) {
     return jsonError(error);
   }

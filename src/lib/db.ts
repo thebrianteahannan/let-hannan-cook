@@ -63,6 +63,9 @@ export function getDb() {
       import("@/lib/sauce-recipes")
         .then((m) => m.ensureHouseSauceRecipes())
         .catch((error) => console.error(error));
+      import("@/lib/dessert-recipes")
+        .then((m) => m.ensureDessertRecipes())
+        .catch((error) => console.error(error));
       import("@/lib/enrich")
         .then((m) => m.enrichMissingImages())
         .catch((error) => console.error(error));

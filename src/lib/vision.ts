@@ -22,15 +22,13 @@ const SPICE_LABELS = `Read every visible spice or seasoning label in this photo.
 List each distinct spice as a short grocery name.
 Skip brands and non-food text. One name per line. Do not invent items.`;
 
-const GARDEN_SCAN = `Inventory the edible plants, herbs, vegetables, and fruit in this garden photo.
-Name what can be used in recipes: herbs, greens, tomatoes, peppers, berries, citrus, and other produce on the plant or just picked.
-Read plant markers when they are readable. Name the plant, not the variety brand.
-Do not invent items. Skip tools, pots, soil, mulch, fences, and non-edible flowers unless they are a culinary herb.
-Reply with one grocery name per line only. No intro, no reasoning.`;
+const GARDEN_SCAN = `List only the edible plants you can clearly see in this home garden photo.
+A typical photo has a few plants, not a produce catalog. Name each plant once. Stop when you have named what is visible.
+Do not invent plants. Do not list vegetables that might be there. Skip grass, weeds, pots, soil, mulch, tools, fences, and non-edible flowers.
+One plant name per line only. No intro, no reasoning. At most 8 names.`;
 
-const GARDEN_LABELS = `Read every visible plant marker or produce in this garden photo.
-List each distinct edible plant as a short grocery name.
-Skip tools and non-food text. One name per line. Do not invent items.`;
+const GARDEN_LABELS = `Read only plant markers you can actually see in this garden photo.
+List each distinct edible plant once. Do not invent a produce list. One name per line. At most 8 names.`;
 
 function promptsFor(kind?: string) {
   if (kind === "spices") return { scan: SPICE_SCAN, labels: SPICE_LABELS };
@@ -76,29 +74,37 @@ function cleanName(v: string) {
     .trim();
 }
 
-function asNames(raw: unknown): string[] {
+function asNames(raw: unknown, kind?: string): string[] {
   if (Array.isArray(raw)) {
-    return cutHallucination(raw.map((v) => cleanName(String(v))).filter(keepItem));
+    return cutHallucination(raw.map((v) => cleanName(String(v))).filter((v) => keepItem(v, kind)), kind);
   }
   if (raw && typeof raw === "object") {
     const obj = raw as Record<string, unknown>;
     const nested = obj.items || obj.ingredients || obj.foods || Object.values(obj).find(Array.isArray);
-    if (nested) return asNames(nested);
+    if (nested) return asNames(nested, kind);
   }
   return [];
 }
 
-function keepItem(v: string) {
+function keepItem(v: string, kind?: string) {
   if (v.length < 2 || v.length > 48) return false;
   if (/^(i |here |the photo|looking|json|array|items|sure|this |shelf|clip|bag|container|plastic|wire|door|drawer|wait|maybe|let |first|top |bottom |so |need |check|assume|end$)/.test(v)) {
+    return false;
+  }
+  if (kind === "garden" && /^(weed|weeds|grass|soil|mulch|pot|pots|planter|fence|flower|flowers|leaf|leaves|plant|plants|dirt|rock|rocks|hose|garden|yard)$/.test(v)) {
     return false;
   }
   return !/^(shelf|clip|bag|container|plastic|wire|refrigerator|fridge|pantry|sauces?|food|leftovers?|produce|condiments|snacks|groceries)$/.test(v);
 }
 
-export function cutHallucination(items: string[]) {
+export function pantryItemCap(kind?: string) {
+  return kind === "garden" ? 8 : 100;
+}
+
+export function cutHallucination(items: string[], kind?: string) {
   const out: string[] = [];
   const prefixCount = new Map<string, number>();
+  const cap = pantryItemCap(kind);
   for (const item of items) {
     if (item === "canned food" || item === "canned goods") continue;
     const prefix = item.startsWith("canned ") ? "canned" : item.split(/\s+/).slice(0, 2).join(" ");
@@ -106,24 +112,25 @@ export function cutHallucination(items: string[]) {
     prefixCount.set(prefix, n);
     if (n >= 3) break;
     out.push(item);
+    if (out.length >= cap) break;
   }
   return out;
 }
 
-export function parseItemList(text: string) {
+export function parseItemList(text: string, kind?: string) {
   const trimmed = text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
   const brace = trimmed.indexOf("{");
   const bracket = trimmed.indexOf("[");
   const start = brace === -1 ? bracket : bracket === -1 ? brace : Math.min(brace, bracket);
   if (start !== -1) {
     try {
-      const names = asNames(JSON.parse(trimmed.slice(start)));
+      const names = asNames(JSON.parse(trimmed.slice(start)), kind);
       if (names.length) return names;
     } catch {
       const end = trimmed.lastIndexOf("]");
       if (end > start) {
         try {
-          const names = asNames(JSON.parse(trimmed.slice(trimmed.indexOf("["), end + 1)));
+          const names = asNames(JSON.parse(trimmed.slice(trimmed.indexOf("["), end + 1)), kind);
           if (names.length) return names;
         } catch {
           /* line parse */
@@ -131,7 +138,7 @@ export function parseItemList(text: string) {
       }
     }
   }
-  return cutHallucination(trimmed.split(/[\n,;]+/).map(cleanName).filter(keepItem));
+  return cutHallucination(trimmed.split(/[\n,;]+/).map(cleanName).filter((v) => keepItem(v, kind)), kind);
 }
 
 async function ollamaTags() {
@@ -217,10 +224,11 @@ Drop brands, shelves, and repeated generic canned goods. No duplicates.\n\n${pro
   return parsed.length ? parsed : parseItemList(prose);
 }
 
-async function scanImage(model: string, image: string, prompt: string, onPartial?: (items: string[]) => void) {
+async function scanImage(model: string, image: string, prompt: string, onPartial?: (items: string[]) => void, kind?: string) {
+  const predict = kind === "garden" ? 64 : 240;
   if (!onPartial) {
     const reply = await ollamaChat(model, prompt, [image], false);
-    return { reply, items: parseItemList(reply) };
+    return { reply, items: parseItemList(reply, kind) };
   }
   const res = await fetch(`${await ollamaHost()}/api/chat`, {
     method: "POST",
@@ -228,7 +236,7 @@ async function scanImage(model: string, image: string, prompt: string, onPartial
     body: JSON.stringify({
       model,
       stream: true,
-      options: { temperature: 0.1, num_predict: 240, stop: ["\nCanned food", "\nCanned Tomato"] },
+      options: { temperature: 0.1, num_predict: predict, stop: ["\nCanned food", "\nCanned Tomato"] },
       think: false,
       messages: [{ role: "user", content: prompt, images: [image] }],
     }),
@@ -250,7 +258,7 @@ async function scanImage(model: string, image: string, prompt: string, onPartial
         const ev = JSON.parse(row) as { message?: { content?: string } };
         reply += ev.message?.content || "";
         const cut = reply.lastIndexOf("\n");
-        const items = cut === -1 ? [] : parseItemList(reply.slice(0, cut));
+        const items = cut === -1 ? [] : parseItemList(reply.slice(0, cut), kind);
         if (items.length) onPartial(items);
       } catch {
         /* skip a broken stream row */
@@ -258,7 +266,7 @@ async function scanImage(model: string, image: string, prompt: string, onPartial
     }
   }
   reply = reply.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-  return { reply, items: parseItemList(reply) };
+  return { reply, items: parseItemList(reply, kind) };
 }
 
 type OnItems = (items: string[], provider: string) => void;
@@ -271,30 +279,32 @@ async function identifyWithOllama(images: string[], tiles: string[], onItems?: O
   const notes: string[] = [];
   const found: string[] = [];
   const emit = () => onItems?.(found, provider);
-  const queue = [...images, ...tiles];
+  const queue = kind === "garden" ? [...images] : [...images, ...tiles];
   for (const image of queue) {
     const before = found.length;
     const take = (partial: string[]) => {
       found.length = before;
       found.push(...partial);
+      if (found.length > pantryItemCap(kind)) found.length = pantryItemCap(kind);
       emit();
     };
-    const scan = await scanImage(model, image, prompts.scan, take);
+    const scan = await scanImage(model, image, prompts.scan, take, kind);
     notes.push(scan.reply);
     take(scan.items);
     if (!scan.items.length) {
-      const labels = await scanImage(model, image, prompts.labels, take);
+      const labels = await scanImage(model, image, prompts.labels, take, kind);
       notes.push(labels.reply);
       take(labels.items);
     }
   }
-  if (found.length < 6) {
+  if (kind !== "garden" && found.length < 6) {
     const tidied = await tidyWithTextModel(notes);
     if (tidied.length) {
       found.push(...tidied);
       emit();
     }
   }
+  if (found.length > pantryItemCap(kind)) found.length = pantryItemCap(kind);
   return { items: found, provider };
 }
 
@@ -316,7 +326,7 @@ async function identifyWithOpenAI(images: string[], kind?: string) {
   });
   if (!res.ok) return null;
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  return { items: parseItemList(data.choices?.[0]?.message?.content || ""), provider: "OpenAI" };
+  return { items: parseItemList(data.choices?.[0]?.message?.content || "", kind), provider: "OpenAI" };
 }
 
 export async function identifyPantryItems(images: string[], tiles: string[] = [], onItems?: OnItems, kind?: string) {

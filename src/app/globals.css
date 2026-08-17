@@ -24,26 +24,41 @@ button {
   font: inherit;
 }
 
-.chip-row {
+.chip-row,
+.recipe-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-.chip-row::-webkit-scrollbar {
+.chip-row::-webkit-scrollbar,
+.recipe-scroll::-webkit-scrollbar,
+.recipe-scroll::-webkit-scrollbar-thumb,
+.recipe-scroll::-webkit-scrollbar-track {
   display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
 }
 
 .house-nav-pad {
   padding-top: calc(3.25rem + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
 
 .house-nav-pad main {
   padding-top: 0.75rem;
 }
 
+.house-nav-pad main.deck-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 0;
+  height: calc(100dvh - 3.25rem - 1rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
 .house-nav-h {
-  height: calc(100dvh - 11.25rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - 4.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
 }
 
 @keyframes recipe-orbit {

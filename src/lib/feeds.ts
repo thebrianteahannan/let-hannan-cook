@@ -23,10 +23,11 @@ function prettySource(cuisine: string) {
 
 function insertMeal(meal: PublicMeal, feedName: string, adopt = true) {
   const db = getDb();
-  const kind = dishKindOf(meal.title);
+  const kind = dishKindOf(meal.title, meal.category);
   const exists = db.prepare("SELECT id FROM recipes WHERE title = ?").get(meal.title) as { id: number } | undefined;
   if (exists) {
     if (kind === "sauce") db.prepare("UPDATE recipes SET dish_kind = 'sauce' WHERE id = ?").run(exists.id);
+    if (kind === "dessert") db.prepare("UPDATE recipes SET dish_kind = 'dessert' WHERE id = ?").run(exists.id);
     if (!adopt) {
       if (meal.imageUrl) {
         db.prepare("UPDATE recipes SET image_url = CASE WHEN image_url = '' THEN ? ELSE image_url END, active = 1 WHERE id = ?").run(meal.imageUrl, exists.id);

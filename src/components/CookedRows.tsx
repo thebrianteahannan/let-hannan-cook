@@ -127,10 +127,10 @@ export function CookedRows({
                           onClick={() => onToggleWant(item.id)}
                           className={`rounded-full px-2 py-1 text-xs font-semibold ${want.has(item.id) ? "bg-olive text-white" : "border border-rule"}`}
                         >
-                          {want.has(item.id) ? "Cooking ✓" : "Cooking"}
+                          {want.has(item.id) ? "Menu ✓" : "Menu+"}
                         </button>
                       ) : want.has(item.id) ? (
-                        <span className="rounded-full bg-olive px-2 py-1 text-xs font-semibold text-white">Cooking ✓</span>
+                        <span className="rounded-full bg-olive px-2 py-1 text-xs font-semibold text-white">Menu ✓</span>
                       ) : null}
                       {item.mine ? (
                         <button type="button" onClick={() => onRemove(item.id)} className="text-sm font-semibold text-pass">
@@ -229,10 +229,10 @@ function CookedLine({
             onClick={() => onToggleWant(row.id)}
             className={`rounded-full px-2 py-1 text-xs font-semibold ${want.has(row.id) ? "bg-olive text-white" : "border border-rule"}`}
           >
-            {want.has(row.id) ? "Cooking ✓" : "Cooking"}
+            {want.has(row.id) ? "Menu ✓" : "Menu+"}
           </button>
         ) : want.has(row.id) ? (
-          <span className="rounded-full bg-olive px-2 py-1 text-xs font-semibold text-white">Cooking ✓</span>
+          <span className="rounded-full bg-olive px-2 py-1 text-xs font-semibold text-white">Menu ✓</span>
         ) : null}
         {row.mine ? (
           <button type="button" onClick={() => onRemove(row.id)} className="text-sm font-semibold text-pass">

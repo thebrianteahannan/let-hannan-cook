@@ -108,8 +108,8 @@ const THEMES: Record<LoadingPage, Theme> = {
     ],
   },
   cooking: {
-    waitTitle: "Putting dinner on",
-    waitHint: "Recipes you marked to cook…",
+    waitTitle: "Opening the Menu",
+    waitHint: "Interested and On the menu…",
     noun: "pots",
     nounOne: "pot",
     mark: "cook",
@@ -301,26 +301,30 @@ export function PageLoading({
   sources,
   chips,
   full = false,
+  embed = false,
 }: {
   page: LoadingPage;
   count?: number | null;
   sources?: number;
   chips?: { name: string; count: number }[];
   full?: boolean;
+  embed?: boolean;
 }) {
   const theme = THEMES[page];
   const [show, setShow] = useState(false);
   const shown = useCountUp(show ? count : null);
   const more = chips && sources != null ? Math.max(0, sources - chips.length) : 0;
   const ready = count != null;
+  const Tag = embed ? "div" : "main";
+  const box = embed ? "min-h-[22rem]" : full ? "min-h-[100dvh]" : "house-nav-h";
 
   useEffect(() => {
-    const t = window.setTimeout(() => setShow(true), 150);
+    const t = window.setTimeout(() => setShow(true), embed ? 80 : 150);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [embed]);
 
   if (!show) {
-    return <main className={full ? "min-h-[100dvh]" : "house-nav-h"} role="status" aria-live="polite" aria-label={theme.waitHint} />;
+    return <Tag className={box} role="status" aria-live="polite" aria-label={theme.waitHint} />;
   }
   const label = ready
     ? `${count.toLocaleString()} ${count === 1 ? theme.nounOne : theme.noun}${sources != null ? ` from ${sources} ${sources === 1 ? "source" : "sources"}` : ""}`
@@ -328,7 +332,7 @@ export function PageLoading({
   const [r0, r1, r2] = theme.ring;
 
   return (
-    <main className={`grid place-items-center overflow-hidden px-4 ${full ? "min-h-[100dvh]" : "house-nav-h"}`} role="status" aria-live="polite" aria-label={label}>
+    <Tag className={`grid place-items-center overflow-hidden px-4 ${box}`} role="status" aria-live="polite" aria-label={label}>
       <div className="flex w-full max-w-sm flex-col items-center">
         <div className="relative h-[18.5rem] w-[18.5rem]">
           {theme.steam ? (
@@ -413,6 +417,6 @@ export function PageLoading({
           </ul>
         ) : null}
       </div>
-    </main>
+    </Tag>
   );
 }

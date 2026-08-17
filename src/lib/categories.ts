@@ -1,6 +1,7 @@
 import { RECIPE_CATEGORIES } from "@/lib/category-catalog";
 import { getDb } from "@/lib/db";
 import { wikiFoodImage } from "@/lib/providers/wiki-image";
+import { DECK_PAGE } from "@/lib/swipe";
 import { computePopularity } from "@/lib/week-plan";
 import type { Direction, FoodItem } from "@/lib/types";
 
@@ -33,9 +34,10 @@ export function categoryDeckFor(guestId: number): FoodItem[] {
     .prepare(
       `SELECT id, name, image_url AS imageUrl FROM recipe_categories
        WHERE id NOT IN (SELECT category_id FROM category_swipes WHERE guest_id = ?)
-       ORDER BY RANDOM()`,
+       ORDER BY RANDOM()
+       LIMIT ?`,
     )
-    .all(guestId) as { id: number; name: string; imageUrl: string }[];
+    .all(guestId, DECK_PAGE) as { id: number; name: string; imageUrl: string }[];
   return rows.map(toItem);
 }
 

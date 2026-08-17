@@ -3,7 +3,7 @@ import { requireGuest } from "@/lib/auth";
 import { jsonError } from "@/lib/http";
 import { deletePantrySnapshots, listPantrySnapshotsForViewer, savePantrySnapshot, updatePantrySnapshot, asSnapshotKind } from "@/lib/pantry-store";
 
-const itemsSchema = z.array(z.string().trim().min(1)).min(1).max(80);
+const itemsSchema = z.array(z.string().trim().min(1)).min(1).max(100);
 
 function photoBlobs(form: FormData) {
   return form.getAll("photos").filter((value): value is File => typeof value !== "string" && value.size > 0);

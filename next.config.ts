@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/interested", destination: "/cooking", permanent: false }];
   },
   allowedDevOrigins: lanHosts(),
-  serverExternalPackages: ["sqlite"],
+  serverExternalPackages: ["sqlite", "edge-tts-universal"],
   webpack: (config, { isServer }) => {
     if (isServer) {
       config.externals = config.externals || [];

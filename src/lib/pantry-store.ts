@@ -1,4 +1,4 @@
-import { includedOwners, kitchenLabel, listKitchens, pickLatestByOwner, snapshotInView } from "@/lib/household";
+import { includedOwners, justMineKitchen, kitchenLabel, listKitchens, pickLatestByOwner, snapshotInView } from "@/lib/household";
 import { getDb } from "@/lib/db";
 import { dedupeItems, namesMatch, similarNames, norm } from "@/lib/pantry";
 import { isFridgeItem } from "@/lib/pantry-receipt";
@@ -74,12 +74,17 @@ function listSnapshots(kind: SnapshotKind): PantrySnapshot[] {
   return rows.map((row) => toSnapshot(row, items.get(row.id) || [], photos.get(row.id) || []));
 }
 
+function clearSpiceRack() {
+  getDb().prepare("DELETE FROM spice_rack").run();
+}
+
 function ensureSpiceFromRack() {
   if (listSnapshots("spice").length) return;
   const names = (getDb().prepare("SELECT name FROM spice_rack ORDER BY name").all() as { name: string }[]).map((row) => row.name);
   if (!names.length) return;
   const houseId = listKitchens().filter((k) => k.admin).sort((a, b) => a.id - b.id)[0]?.id ?? null;
   savePantrySnapshot(houseId, names, "spice rack", [], "spice");
+  clearSpiceRack();
 }
 
 function kitchenIds() {
@@ -90,6 +95,14 @@ function latestByOwners(kind: SnapshotKind, ownerIds: number[], includeHouse: bo
   return dedupeItems(
     pickLatestByOwner(listPantrySnapshots(kind), ownerIds, includeHouse, kitchenIds()).flatMap((snap) => snap.items),
   );
+}
+
+function kitchenItemLists() {
+  return listKitchens().map((kitchen) => ({
+    id: kitchen.id,
+    displayName: kitchen.displayName,
+    items: pantryItemsForKitchen(kitchen.id),
+  }));
 }
 
 function latestForOwner(kind: SnapshotKind, guestId: number) {
@@ -245,29 +258,31 @@ export function removeFromLatest(kind: SnapshotKind, rawName: string, guestId?: 
   return updatePantrySnapshot(latest.id, next);
 }
 
+export function pantryItemsForKitchen(ownerId: number) {
+  return dedupeItems([
+    ...latestByOwners("fridge", [ownerId], false),
+    ...latestByOwners("pantry", [ownerId], false),
+    ...latestByOwners("spice", [ownerId], false),
+    ...latestByOwners("garden", [ownerId], false),
+  ]);
+}
+
 export function ownersForItem(name: string) {
-  const out: { id: number; displayName: string }[] = [];
-  for (const kitchen of listKitchens()) {
-    const items = [
-      ...latestByOwners("fridge", [kitchen.id], false),
-      ...latestByOwners("pantry", [kitchen.id], false),
-      ...latestByOwners("spice", [kitchen.id], false),
-      ...latestByOwners("garden", [kitchen.id], false),
-    ];
-    if (items.some((item) => namesMatch(item, name) || similarNames(name, item))) {
-      out.push({ id: kitchen.id, displayName: kitchen.displayName });
-    }
-  }
-  return out;
+  return kitchenItemLists()
+    .filter((kitchen) => kitchen.items.some((item) => namesMatch(item, name) || similarNames(name, item)))
+    .map((kitchen) => ({ id: kitchen.id, displayName: kitchen.displayName }));
 }
 
 export function bringHints(missing: string[], viewerId?: number): BringHint[] {
+  if (!missing.length || justMineKitchen(viewerId)) return [];
   const included = new Set(includedOwners(viewerId).ids);
+  const kitchens = kitchenItemLists();
   const out: BringHint[] = [];
-  for (const name of missing) {
-    const from = ownersForItem(name)
-      .filter((owner) => owner.id !== viewerId && !included.has(owner.id))
-      .map((owner) => owner.displayName);
+  for (const name of [...new Set(missing)]) {
+    const from = kitchens
+      .filter((kitchen) => kitchen.id !== viewerId && !included.has(kitchen.id))
+      .filter((kitchen) => kitchen.items.some((item) => namesMatch(item, name) || similarNames(name, item)))
+      .map((kitchen) => kitchen.displayName);
     if (from.length) out.push({ name, from: from.join(", ") });
   }
   return out;
@@ -277,7 +292,7 @@ export function itemWhereLabel(name: string, viewerId?: number) {
   const included = new Set(includedOwners(viewerId).ids);
   const owners = ownersForItem(name);
   const here = owners.filter((owner) => included.has(owner.id));
-  const bring = owners.filter((owner) => !included.has(owner.id) && owner.id !== viewerId);
+  const bring = justMineKitchen(viewerId) ? [] : owners.filter((owner) => !included.has(owner.id) && owner.id !== viewerId);
   return {
     owner: here.map((owner) => kitchenLabel(owner.displayName)).join(", "),
     bringFrom: bring.map((owner) => owner.displayName).join(", "),
@@ -293,8 +308,12 @@ export function deletePantrySnapshots(ids: number[]) {
   }
   const db = getDb();
   const placeholders = unique.map(() => "?").join(",");
+  const spice = db
+    .prepare(`SELECT 1 AS ok FROM pantry_snapshots WHERE id IN (${placeholders}) AND COALESCE(kind, '') = 'spice' LIMIT 1`)
+    .get(...unique) as { ok: number } | undefined;
   deleteSnapshotPhotoFiles(unique);
   db.prepare(`DELETE FROM pantry_snapshot_items WHERE snapshot_id IN (${placeholders})`).run(...unique);
   db.prepare(`DELETE FROM pantry_snapshots WHERE id IN (${placeholders})`).run(...unique);
+  if (spice) clearSpiceRack();
   return unique;
 }

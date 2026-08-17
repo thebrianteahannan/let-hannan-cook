@@ -63,6 +63,17 @@ export async function PATCH(request: Request) {
     if (body.eatingId && typeof body.eatingOn === "boolean") setEatingOn(body.eatingId, body.eatingOn);
     if (body.allergies !== undefined) setAllergies(guest.id, body.allergies);
     if (body.eatStyle !== undefined || body.eatNote !== undefined) setEatStyle(guest.id, body.eatStyle, body.eatNote);
+    const kitchenOnly =
+      (typeof body.collective === "boolean" || (body.kitchenId === guest.id && typeof body.kitchenOn === "boolean")) &&
+      body.eatingId === undefined &&
+      body.allergies === undefined &&
+      body.eatStyle === undefined &&
+      body.eatNote === undefined;
+    if (kitchenOnly) {
+      const kitchens = listKitchens();
+      const mine = kitchens.find((kitchen) => kitchen.id === guest.id);
+      return Response.json({ meId: guest.id, collective: Boolean(mine?.kitchenOn) });
+    }
     return Response.json(payload(guest.id));
   } catch (error) {
     return jsonError(error);

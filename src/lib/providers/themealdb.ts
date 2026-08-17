@@ -9,6 +9,7 @@ export type PublicMeal = {
   servings: number;
   cuisine: string;
   protein: string;
+  category?: string;
   ingredients: { name: string; quantity: number; unit: string; aisle: string }[];
 };
 
@@ -99,6 +100,7 @@ function toMeal(meal: MealRaw): PublicMeal | null {
     servings: 4,
     cuisine: area,
     protein: proteinOf(meal.strCategory || ""),
+    category: meal.strCategory || "",
     ingredients,
   };
 }

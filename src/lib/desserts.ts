@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { DESSERTS } from "@/lib/dessert-catalog";
 import { lookupDishPhoto } from "@/lib/dish-photo";
 import { titleFitsPhoto } from "@/lib/photo-fit";
+import { DECK_PAGE } from "@/lib/swipe";
 import { computePopularity } from "@/lib/week-plan";
 import type { Direction, FoodItem } from "@/lib/types";
 
@@ -45,9 +46,10 @@ export function dessertDeckFor(guestId: number, category?: string): FoodItem[] {
       `SELECT id, name, category, image_url AS imageUrl FROM desserts
        WHERE id NOT IN (SELECT dessert_id FROM dessert_swipes WHERE guest_id = ?)
          ${useCat ? "AND category = ?" : ""}
-       ORDER BY RANDOM()`,
+       ORDER BY RANDOM()
+       LIMIT ?`,
     )
-    .all(...(useCat ? [guestId, category] : [guestId])) as { id: number; name: string; category: string; imageUrl: string }[];
+    .all(...(useCat ? [guestId, category, DECK_PAGE] : [guestId, DECK_PAGE])) as { id: number; name: string; category: string; imageUrl: string }[];
   return rows.map(toDessert);
 }
 

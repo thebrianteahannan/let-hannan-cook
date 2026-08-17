@@ -4,7 +4,7 @@ import { jsonError } from "@/lib/http";
 import { addSpices, listSpiceRack, removeSpice, spiceCatalog } from "@/lib/spice-rack";
 
 const addSchema = z.object({
-  items: z.array(z.string().trim().min(1)).max(80).optional(),
+  items: z.array(z.string().trim().min(1)).max(100).optional(),
   name: z.string().trim().min(1).optional(),
 });
 

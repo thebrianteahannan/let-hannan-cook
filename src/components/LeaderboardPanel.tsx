@@ -22,18 +22,34 @@ type Row = {
 
 type BoardKind = "recipes" | "foods" | "snacks" | "cuisines" | "drinks" | "desserts" | "sauces";
 
-const KINDS: BoardKind[] = ["recipes", "foods", "snacks", "cuisines", "drinks", "desserts", "sauces"];
+const KIND_TABS: { id: BoardKind; label: string; on: string; noun: string; empty: string }[] = [
+  { id: "recipes", label: "Recipes", on: "bg-terracotta text-white", noun: "Recipe", empty: "No votes yet. Get people on Like // Pass." },
+  { id: "foods", label: "Foods", on: "bg-olive text-white", noun: "Food", empty: "No food votes yet. Swipe foods." },
+  { id: "snacks", label: "Snacks", on: "bg-gold text-[#2A241F]", noun: "Snack", empty: "No snack votes yet. Swipe snacks." },
+  { id: "cuisines", label: "Cuisine", on: "bg-ink text-white", noun: "Cuisine", empty: "No cuisine votes yet. Swipe cuisines." },
+  { id: "drinks", label: "Drinks", on: "bg-[#C47B2A] text-white", noun: "Drink", empty: "No drink votes yet. Swipe drinks." },
+  { id: "desserts", label: "Desserts", on: "bg-[#A45D6A] text-white", noun: "Dessert", empty: "No dessert votes yet. Swipe desserts." },
+  { id: "sauces", label: "Sauces", on: "bg-[#9A4A32] text-white", noun: "Sauce", empty: "No sauce votes yet. Swipe sauces." },
+];
 
 function parseKind(value: string | null): BoardKind | null {
-  return value === "recipes" || value === "foods" || value === "snacks" || value === "cuisines" || value === "drinks" || value === "desserts" || value === "sauces"
-    ? value
-    : null;
+  return KIND_TABS.some((tab) => tab.id === value) ? (value as BoardKind) : null;
+}
+
+function boardQuery(kind: BoardKind, mode: VoteMode) {
+  const params = new URLSearchParams();
+  params.set("kind", kind);
+  if (kind === "recipes" && mode !== "all") params.set("mode", mode);
+  return `/board?${params}`;
 }
 
 export function LeaderboardPanel() {
   const router = useRouter();
   const search = useSearchParams();
-  const [kind, setKind] = useState<BoardKind>("recipes");
+  const [kind, setKind] = useState<BoardKind>(() => {
+    if (typeof window === "undefined") return "recipes";
+    return parseKind(new URLSearchParams(window.location.search).get("kind")) || "recipes";
+  });
   const [recipeMode, setRecipeMode] = useState<VoteMode>(() => {
     if (typeof window === "undefined") return "all";
     const raw = new URLSearchParams(window.location.search).get("mode") || "";
@@ -58,11 +74,8 @@ export function LeaderboardPanel() {
 
   useEffect(() => {
     let alive = true;
-    let picked = false;
-    const mostSoFar: Partial<Record<BoardKind, Row[]>> = {};
 
     function put(k: BoardKind, most: Row[], least: Row[]) {
-      mostSoFar[k] = most;
       if (k === "recipes") {
         setRecipeMost(most);
         setRecipeLeast(least);
@@ -86,15 +99,6 @@ export function LeaderboardPanel() {
         setSauceLeast(least);
       }
       setReady(true);
-      if (picked) return;
-      const want = parseKind(new URLSearchParams(window.location.search).get("kind"));
-      if (want && k === want) {
-        setKind(want);
-        picked = true;
-      } else if (!want && most.length) {
-        setKind(k);
-        picked = true;
-      }
     }
 
     async function loadOne(k: BoardKind, url: string) {
@@ -136,6 +140,17 @@ export function LeaderboardPanel() {
     if (isVoteMode(raw)) setRecipeMode(raw);
   }, [search]);
 
+  function selectKind(next: BoardKind) {
+    setKind(next);
+    router.replace(boardQuery(next, recipeMode), { scroll: false });
+  }
+
+  function selectMode(next: VoteMode) {
+    setRecipeMode(next);
+    setKind("recipes");
+    router.replace(boardQuery("recipes", next), { scroll: false });
+  }
+
   const mostByKind: Record<BoardKind, Row[]> = {
     recipes: recipeMost,
     foods: foodMost,
@@ -154,24 +169,8 @@ export function LeaderboardPanel() {
     desserts: dessertLeast,
     sauces: sauceLeast,
   };
-  const openKinds = KINDS.filter((k) => mostByKind[k].length);
-  const most = mostByKind[kind];
-  const least = leastByKind[kind];
-  const rows = tab === "most" ? most : least;
-  const noun =
-    kind === "recipes"
-      ? "Recipe"
-      : kind === "foods"
-        ? "Food"
-        : kind === "snacks"
-          ? "Snack"
-          : kind === "cuisines"
-            ? "Cuisine"
-            : kind === "desserts"
-              ? "Dessert"
-              : kind === "sauces"
-                ? "Sauce"
-                : "Drink";
+  const meta = KIND_TABS.find((row) => row.id === kind) || KIND_TABS[0];
+  const rows = tab === "most" ? mostByKind[kind] : leastByKind[kind];
 
   if (!ready) {
     return <PageLoading page="board" />;
@@ -179,89 +178,22 @@ export function LeaderboardPanel() {
 
   return (
     <div className="pb-8">
-      <p className="text-muted">
-        {kind === "recipes"
-          ? recipeMode === "all"
-            ? "Live likes and passes for this week's catalog."
-            : `How the house feels about ${recipeMode} this week.`
-          : kind === "foods"
-            ? "Who likes which foods — standing house votes."
-            : kind === "snacks"
-              ? "Who likes which snacks — standing house votes."
-              : kind === "cuisines"
-                ? "Who likes which cuisines — standing house votes."
-                : kind === "desserts"
-                  ? "Who likes which desserts — standing house votes."
-                  : kind === "sauces"
-                    ? "Who likes which sauces — standing house votes."
-                    : "Who likes which drinks — standing house votes."}
-      </p>
-      {kind === "recipes" ? <VoteModeBar mode={recipeMode} onMode={setRecipeMode} /> : null}
-      {openKinds.length > 1 ? (
-        <div className="mt-4 flex flex-wrap gap-1 rounded-xl border border-rule bg-card p-1">
-          {openKinds.includes("recipes") ? (
-            <button
-              type="button"
-              onClick={() => setKind("recipes")}
-              className={`h-10 min-w-[4.5rem] flex-1 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "recipes" ? "bg-terracotta text-white" : "text-muted"}`}
-            >
-              Recipes
-            </button>
-          ) : null}
-          {openKinds.includes("foods") ? (
-            <button
-              type="button"
-              onClick={() => setKind("foods")}
-              className={`h-10 min-w-[4.5rem] flex-1 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "foods" ? "bg-olive text-white" : "text-muted"}`}
-            >
-              Foods
-            </button>
-          ) : null}
-          {openKinds.includes("snacks") ? (
-            <button
-              type="button"
-              onClick={() => setKind("snacks")}
-              className={`h-10 min-w-[4.5rem] flex-1 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "snacks" ? "bg-gold text-[#2A241F]" : "text-muted"}`}
-            >
-              Snacks
-            </button>
-          ) : null}
-          {openKinds.includes("cuisines") ? (
-            <button
-              type="button"
-              onClick={() => setKind("cuisines")}
-              className={`h-10 min-w-[4.5rem] flex-1 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "cuisines" ? "bg-ink text-white" : "text-muted"}`}
-            >
-              Cuisine
-            </button>
-          ) : null}
-          {openKinds.includes("drinks") ? (
-            <button
-              type="button"
-              onClick={() => setKind("drinks")}
-              className={`h-10 min-w-[4.5rem] flex-1 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "drinks" ? "bg-[#C47B2A] text-white" : "text-muted"}`}
-            >
-              Drinks
-            </button>
-          ) : null}
-          {openKinds.includes("desserts") ? (
-            <button
-              type="button"
-              onClick={() => setKind("desserts")}
-              className={`h-10 min-w-[4.5rem] flex-1 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "desserts" ? "bg-[#A45D6A] text-white" : "text-muted"}`}
-            >
-              Desserts
-            </button>
-          ) : null}
-          {openKinds.includes("sauces") ? (
-            <button
-              type="button"
-              onClick={() => setKind("sauces")}
-              className={`h-10 min-w-[4.5rem] flex-1 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === "sauces" ? "bg-[#9A4A32] text-white" : "text-muted"}`}
-            >
-              Sauces
-            </button>
-          ) : null}
+      <p className="text-muted">Likes and passes from Like // Pass. Pick a deck, then most or least liked.</p>
+      <div className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-rule bg-card p-1">
+        {KIND_TABS.map((row) => (
+          <button
+            key={row.id}
+            type="button"
+            onClick={() => selectKind(row.id)}
+            className={`h-10 rounded-lg text-[11px] font-semibold sm:text-sm ${kind === row.id ? row.on : "text-muted"}`}
+          >
+            {row.label}
+          </button>
+        ))}
+      </div>
+      {kind === "recipes" ? (
+        <div className="mt-3">
+          <VoteModeBar mode={recipeMode} onMode={selectMode} />
         </div>
       ) : null}
       <div className="mt-3 flex rounded-xl border border-rule bg-card p-1">
@@ -281,21 +213,7 @@ export function LeaderboardPanel() {
         </button>
       </div>
       {rows.length === 0 ? (
-        <p className="mt-5 text-muted">
-          {kind === "recipes"
-            ? "No votes yet. Get people on Vote."
-            : kind === "foods"
-              ? "No food votes yet. Swipe foods on Vote."
-              : kind === "snacks"
-                ? "No snack votes yet. Swipe snacks on Vote."
-                : kind === "cuisines"
-                  ? "No cuisine votes yet. Swipe cuisines on Vote."
-                  : kind === "desserts"
-                    ? "No dessert votes yet. Swipe desserts on Vote."
-                    : kind === "sauces"
-                      ? "No sauce votes yet. Swipe sauces on Vote."
-                      : "No drink votes yet. Swipe drinks on Vote."}
-        </p>
+        <p className="mt-5 text-muted">{meta.empty}</p>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-xl border border-rule bg-card">
           <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
@@ -303,7 +221,7 @@ export function LeaderboardPanel() {
               <tr className="border-b border-rule">
                 <th className="w-8 px-2 py-2">#</th>
                 <th className="w-10 px-1 py-2" />
-                <th className="px-2 py-2">{noun}</th>
+                <th className="px-2 py-2">{meta.noun}</th>
                 <th className="w-12 px-2 py-2 text-right">Like</th>
                 <th className="w-12 px-2 py-2 text-right">Pass</th>
                 <th className="w-12 px-2 py-2 text-right">%</th>

@@ -4,8 +4,8 @@ export type RecipeVoteMode = Exclude<VoteMode, "all">;
 
 export const VOTE_MODE_INFO: { id: VoteMode; label: string; blurb: string }[] = [
   { id: "all", label: "All", blurb: "The full house catalog." },
-  { id: "available", label: "Available", blurb: "What we can make from the pantry." },
-  { id: "cooking", label: "Cooking", blurb: "What the house marked we will cook." },
+  { id: "available", label: "Ideas", blurb: "What we can make from the pantry." },
+  { id: "cooking", label: "Menu", blurb: "What the house put on the menu — not Interested." },
   { id: "cooked", label: "Cooked", blurb: "Dinners already on Cooked." },
 ];
 

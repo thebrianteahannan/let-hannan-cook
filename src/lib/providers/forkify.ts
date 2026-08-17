@@ -1,3 +1,4 @@
+import { decodeHtml } from "@/lib/format";
 import { aisleOf, type PublicMeal } from "@/lib/providers/themealdb";
 
 const BASE = "https://forkify-api.jonas.io/api/v2/recipes";
@@ -55,7 +56,7 @@ export type ForkifyHit = { id: string; title: string; publisher: string; imageUr
 export type ForkifyMeal = PublicMeal & { publisher: string };
 
 function clean(s: string) {
-  return s.replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  return decodeHtml(s);
 }
 
 function httpsUrl(url: string) {

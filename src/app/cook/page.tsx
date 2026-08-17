@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { AdminBudget } from "@/components/AdminBudget";
 import { AdminCopyright } from "@/components/AdminCopyright";
 import { AdminGuide } from "@/components/AdminGuide";
 import { AdminHome } from "@/components/AdminHome";
@@ -44,7 +45,7 @@ export default function CookPage() {
   const [newName, setNewName] = useState("");
   const [newCode, setNewCode] = useState("");
   const [editCode, setEditCode] = useState<Record<number, string>>({});
-  const [tab, setTab] = useState<"guide" | "people" | "home" | "receipts" | "prices" | "meal" | "photos" | "sources" | "copyright" | "suggestions">("people");
+  const [tab, setTab] = useState<"guide" | "people" | "home" | "receipts" | "prices" | "budget" | "meal" | "photos" | "sources" | "copyright" | "suggestions">("people");
   const [meId, setMeId] = useState<number | null>(null);
 
   async function refreshHost() {
@@ -203,6 +204,13 @@ export default function CookPage() {
               </button>
               <button
                 type="button"
+                onClick={() => setTab("budget")}
+                className={`h-10 rounded-lg text-xs font-semibold ${tab === "budget" ? "bg-olive text-white" : "bg-card text-muted"}`}
+              >
+                Budget
+              </button>
+              <button
+                type="button"
                 onClick={() => setTab("meal")}
                 className={`h-10 rounded-lg text-xs font-semibold ${tab === "meal" ? "bg-olive text-white" : "bg-card text-muted"}`}
               >
@@ -249,6 +257,8 @@ export default function CookPage() {
               <AdminReceipts />
             ) : tab === "prices" ? (
               <AdminPrices />
+            ) : tab === "budget" ? (
+              <AdminBudget />
             ) : tab === "suggestions" ? (
               <AdminSuggestions />
             ) : tab === "sources" ? (
@@ -431,7 +441,7 @@ export default function CookPage() {
                 ))}
               </ul>
             </section>
-            <p className="text-sm text-muted">Add a cook on Vote — Gordon Ramsay, Julia Child, a dish name. Photos and sources come from TheMealDB and Wikipedia.</p>
+            <p className="text-sm text-muted">Add a cook on Like // Pass — Gordon Ramsay, Julia Child, a dish name. Photos and sources come from TheMealDB and Wikipedia.</p>
             </>
             )}
           </div>

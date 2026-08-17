@@ -1,4 +1,5 @@
 import { currentWeek, getDb } from "@/lib/db";
+import { decodeHtml } from "@/lib/format";
 import { isRecipeVoteMode, type VoteMode } from "@/lib/vote-mode-info";
 import { computePopularity } from "@/lib/week-plan";
 
@@ -57,7 +58,7 @@ export function boardData(mode: VoteMode = "all") {
       const who = names.get(p.recipeId) || { liked: [], passed: [] };
       return {
         id: recipe.id,
-        title: recipe.title,
+        title: decodeHtml(recipe.title),
         imagePath: recipe.imagePath,
         imageUrl: recipe.imageUrl,
         cuisine: recipe.cuisine,

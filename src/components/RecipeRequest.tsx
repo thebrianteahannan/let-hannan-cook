@@ -18,9 +18,11 @@ function recipeRows(data: { suggestions?: Ping[] }) {
 export function RecipeRequest({
   canSuggestPhoto,
   hint = "",
+  noun = "recipe",
 }: {
   canSuggestPhoto: boolean;
   hint?: string;
+  noun?: "recipe" | "sauce" | "dessert";
 }) {
   const [title, setTitle] = useState("");
   const [rows, setRows] = useState<Ping[]>([]);
@@ -116,16 +118,16 @@ export function RecipeRequest({
 
   return (
     <section className="mt-4 rounded-xl border border-rule bg-card p-3">
-      <p className="text-sm font-semibold">Request a recipe</p>
+      <p className="text-sm font-semibold">Request a {noun}</p>
       <p className="mt-1 text-xs text-muted">
         Type a name if it is not in the house yet. It waits on Suggestions for an admin.
-        {canSuggestPhoto ? " House admins can also upload a photo as a Suggest this recipe ping." : ""}
+        {canSuggestPhoto ? ` House admins can also upload a photo as a Suggest this ${noun} ping.` : ""}
       </p>
       <form onSubmit={onName} className="mt-3 flex gap-2">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Recipe name"
+          placeholder={noun === "sauce" ? "Sauce name" : noun === "dessert" ? "Dessert name" : "Recipe name"}
           autoComplete="off"
           className="h-11 min-w-0 flex-1 rounded-xl border border-rule bg-cream px-3 text-sm"
         />
@@ -135,7 +137,7 @@ export function RecipeRequest({
       </form>
       {canSuggestPhoto ? (
         <label className="mt-2 flex h-11 cursor-pointer items-center justify-center rounded-xl border border-rule text-sm font-semibold">
-          Suggest this recipe
+          Suggest this {noun}
           <input type="file" accept="image/*" className="hidden" onChange={(e) => void onPhoto(e.target.files)} />
         </label>
       ) : null}

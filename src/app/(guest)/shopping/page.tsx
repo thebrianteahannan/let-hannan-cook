@@ -1,12 +1,12 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { RecipePhoto } from "@/components/RecipePhoto";
 import { PageLoading } from "@/components/PageLoading";
 import { formatQty } from "@/lib/format";
-import { estimateLine, estimateStores, formatShopDollars, formatShopMoney, setHousePrices, SHOP_STORES, type PaidHit } from "@/lib/shop-prices";
-import type { ShopCatalogItem, ShopLine } from "@/lib/types";
+import { estimateLine, estimateStores, formatShopDollars, formatShopMoney, setHousePrices, SHOP_STORES } from "@/lib/shop-prices";
+import { asShoppingHome, loadShoppingHome, readShoppingCache, watchShoppingCache, writeShoppingCache, type ShoppingHome } from "@/lib/shopping-cache";
 
 const STORE_SHORT: Record<(typeof SHOP_STORES)[number]["id"], string> = {
   publix: "PUBLIX",
@@ -27,33 +27,50 @@ const AISLE_LOOK: Record<string, string> = {
 
 const AISLE_ORDER = ["produce", "meat", "dairy", "pantry", "spices", "other"];
 
+function fromPayload(data: unknown, fallback?: ShoppingHome | null) {
+  const home = asShoppingHome(data);
+  if (!home) return null;
+  const raw = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+  if (typeof raw.canAdd !== "boolean" && fallback) return { ...home, canAdd: fallback.canAdd };
+  return home;
+}
+
 export default function ShoppingPage() {
   const router = useRouter();
-  const [items, setItems] = useState<ShopLine[] | null>(null);
-  const [catalog, setCatalog] = useState<ShopCatalogItem[]>([]);
+  const cached = useSyncExternalStore(watchShoppingCache, readShoppingCache, () => null);
+  const [home, setHome] = useState<ShoppingHome | null>(null);
   const [draft, setDraft] = useState("");
   const [highlight, setHighlight] = useState(-1);
   const [error, setError] = useState("");
   const [sources, setSources] = useState(false);
-  const [paid, setPaid] = useState<PaidHit[]>([]);
-  const [canAdd, setCanAdd] = useState(false);
+  const [costOpen, setCostOpen] = useState(false);
+  const data = home ?? cached;
+  const items = data?.items ?? [];
+  const catalog = data?.catalog || [];
+  const paid = data?.paid || [];
+  const canAdd = Boolean(data?.canAdd);
 
-  async function load() {
-    const res = await fetch("/api/shopping");
-    if (res.status === 401) {
-      router.replace("/");
-      return;
-    }
-    const data = await res.json();
-    setItems(data.items || []);
-    setCatalog(data.catalog || []);
-    setPaid(data.paid || []);
-    setHousePrices(data.house || []);
-    setCanAdd(Boolean(data.canAdd));
+  function apply(next: ShoppingHome) {
+    setHousePrices(next.house);
+    setHome(next);
+    writeShoppingCache(next);
   }
 
   useEffect(() => {
-    void load();
+    if (cached && !home) setHousePrices(cached.house);
+  }, [cached, home]);
+
+  useEffect(() => {
+    void loadShoppingHome().then((result) => {
+      if (result === "unauthorized") {
+        router.replace("/");
+        return;
+      }
+      if (result) {
+        setHousePrices(result.house);
+        setHome(result);
+      }
+    });
   }, [router]);
 
   const have = new Set((items || []).map((i) => i.name.toLowerCase()));
@@ -77,11 +94,10 @@ export default function ShoppingPage() {
       router.replace("/");
       return;
     }
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Could not update the list");
-    setItems(data.items || []);
-    setHousePrices(data.house || []);
-    if (typeof data.canAdd === "boolean") setCanAdd(data.canAdd);
+    const bodyData = await res.json();
+    if (!res.ok) throw new Error(bodyData.error || "Could not update the list");
+    const next = fromPayload(bodyData, home ?? cached);
+    if (next) apply(next);
   }
 
   async function addItem(raw: string) {
@@ -113,7 +129,7 @@ export default function ShoppingPage() {
     }
   }
 
-  if (!items) {
+  if (!data) {
     return <PageLoading page="shopping" />;
   }
 
@@ -126,24 +142,39 @@ export default function ShoppingPage() {
     <main className="mx-auto max-w-lg px-4 pb-10 pt-6">
       <div className="flex items-start justify-between gap-3">
         <h1 className="font-serif text-4xl">Shopping</h1>
-        <button
-          type="button"
-          onClick={() => setSources((on) => !on)}
-          aria-label="Sources"
-          aria-expanded={sources}
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border ${sources ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v13.5H8A2 2 0 0 1 6 18.5v-14Z" />
-            <path d="M6 18.5A2 2 0 0 1 8 16.5h10" />
-            <path d="M9 8.5h6M9 12h6" />
-          </svg>
-        </button>
+        <div className="flex shrink-0 gap-1">
+          {left ? (
+            <button
+              type="button"
+              onClick={() => {
+                setCostOpen((on) => !on);
+                setSources(false);
+              }}
+              aria-label="Estimated cost"
+              aria-expanded={costOpen}
+              className={`grid h-10 w-10 place-items-center rounded-xl border text-lg font-semibold ${costOpen ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
+            >
+              $
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => {
+              setSources((on) => !on);
+              setCostOpen(false);
+            }}
+            aria-label="Sources"
+            aria-expanded={sources}
+            className={`grid h-10 w-10 place-items-center rounded-xl border ${sources ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v13.5H8A2 2 0 0 1 6 18.5v-14Z" />
+              <path d="M6 18.5A2 2 0 0 1 8 16.5h10" />
+              <path d="M9 8.5h6M9 12h6" />
+            </svg>
+          </button>
+        </div>
       </div>
-      <p className="mt-1 text-muted">
-        Everything still needed for recipes we are cooking{canAdd ? ", plus anything you add" : ""}. {left ? `${left} to buy.` : items.length ? "List is checked off." : ""}
-        {canAdd ? "" : " Only a house admin can add extras."}
-      </p>
       {sources ? (
         <section className="mt-4 rounded-xl border border-rule bg-card p-3">
           <h2 className="font-serif text-2xl">Sources</h2>
@@ -202,7 +233,7 @@ export default function ShoppingPage() {
       </form>
       ) : null}
 
-      {left ? (
+      {left && costOpen ? (
         <section className="mt-5 rounded-xl border border-rule bg-card p-3">
           <h2 className="font-serif text-2xl">Estimated cost</h2>
           <p className="mt-1 text-xs text-muted">Receipt prices when we have them, otherwise a ballpark. Not a live quote.</p>
@@ -231,7 +262,7 @@ export default function ShoppingPage() {
       ) : null}
 
       {!items.length ? (
-        <p className="mt-6 text-sm text-muted">{canAdd ? "Mark recipes we will cook, or add items here." : "When a house admin marks what we will cook, those items show up here."}</p>
+        <p className="mt-6 text-sm text-muted">{canAdd ? "Move a dish to On the menu, or add extras here." : "When a house admin moves a dish to On the menu, those items show up here."}</p>
       ) : (
         aisles.map((aisle) => (
           <section key={aisle} className="mt-3">

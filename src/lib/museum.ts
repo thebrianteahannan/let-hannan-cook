@@ -1,5 +1,6 @@
 import { emptyCookedStars, summarizeRatings, type CookedStarsInfo } from "@/lib/cooked-stars";
 import { getDb } from "@/lib/db";
+import { decodeHtml } from "@/lib/format";
 import { includedOwners } from "@/lib/household";
 import { recipeNeedMany } from "@/lib/pantry";
 import { bringHints, latestPantryItems } from "@/lib/pantry-store";
@@ -206,7 +207,7 @@ export function museumCatalog(viewerId: number): MuseumPick[] {
        FROM recipes WHERE active = 1 ORDER BY title`,
     )
     .all() as MuseumPick[];
-  return rows.filter((row) => !have.has(row.id));
+  return rows.filter((row) => !have.has(row.id)).map((row) => ({ ...row, title: decodeHtml(row.title) }));
 }
 
 function payload(viewerId: number) {

@@ -18,7 +18,7 @@ export function listKitchens(): Kitchen[] {
   return (
     getDb()
       .prepare(
-        `SELECT id, display_name AS displayName, is_host AS admin, COALESCE(kitchen_on, 1) AS kitchenOn,
+        `SELECT id, display_name AS displayName, is_host AS admin, COALESCE(kitchen_on, 0) AS kitchenOn,
                 COALESCE(eating_on, 1) AS eatingOn
          FROM guests
          WHERE is_host = 1 OR pin != ''
@@ -97,4 +97,9 @@ export function setKitchenOn(id: number, on: boolean) {
 
 export function includedOwners(viewerId?: number) {
   return resolveIncludedOwners(listKitchens(), viewerId);
+}
+
+export function justMineKitchen(viewerId?: number) {
+  if (viewerId == null) return false;
+  return listKitchens().find((row) => row.id === viewerId)?.kitchenOn === false;
 }

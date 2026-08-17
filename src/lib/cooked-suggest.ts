@@ -231,7 +231,7 @@ export function listCookedSuggestions(viewerId: number, limit = 8) {
       });
       continue;
     }
-    if (recipeAllergyNow(row.title, bag.names)) continue;
+    if (recipeAllergyNow(row.title, bag.names, viewerId)) continue;
     candidates.push({
       id: row.id,
       title: row.title,
@@ -243,5 +243,5 @@ export function listCookedSuggestions(viewerId: number, limit = 8) {
       ingredientNames: bag.names,
     });
   }
-  return { cooked: seeds.length, suggestions: scoreCookedSuggestions(seeds, candidates, limit, presentEaters()) };
+  return { cooked: seeds.length, suggestions: scoreCookedSuggestions(seeds, candidates, limit, presentEaters(viewerId)) };
 }

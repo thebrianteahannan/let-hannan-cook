@@ -186,6 +186,15 @@ const HOUSE_SAUCES: HouseSauce[] = [
     { name: "garlic", quantity: 1, unit: "clove", aisle: "produce" },
     { name: "salt", quantity: 0.5, unit: "tsp", aisle: "spices" },
   ]),
+  s("Tartar sauce", "Mayo, pickle, and lemon. For fish, fries, or a crab cake.", "Stir mayonnaise with chopped pickle or relish.\nAdd lemon, a little onion, mustard, and dill if you have it.\nSalt. Chill 10 minutes so it tastes like tartar, not just mayo.", 5, "american", [
+    { name: "mayonnaise", quantity: 0.5, unit: "cup", aisle: "pantry" },
+    { name: "pickle relish", quantity: 2, unit: "tbsp", aisle: "pantry" },
+    { name: "lemon", quantity: 0.5, unit: "whole", aisle: "produce" },
+    { name: "onion", quantity: 1, unit: "tbsp", aisle: "produce" },
+    { name: "dijon mustard", quantity: 1, unit: "tsp", aisle: "pantry" },
+    { name: "dill", quantity: 1, unit: "tsp", aisle: "produce" },
+    { name: "salt", quantity: 0.25, unit: "tsp", aisle: "spices" },
+  ]),
 ];
 
 function upsertIngredient(name: string, aisle: string) {
@@ -195,7 +204,11 @@ function upsertIngredient(name: string, aisle: string) {
   return (db.prepare("SELECT id FROM ingredients WHERE name = ?").get(key) as { id: number }).id;
 }
 
+let sauceAt = 0;
+
 export function ensureHouseSauceRecipes() {
+  if (Date.now() - sauceAt < 8000) return;
+  sauceAt = Date.now();
   const db = getDb();
   const rows = db.prepare("SELECT id, title, dish_kind AS dishKind FROM recipes").all() as { id: number; title: string; dishKind: string }[];
   const tag = db.prepare("UPDATE recipes SET dish_kind = 'sauce' WHERE id = ?");
@@ -243,4 +256,5 @@ export const SAUCE_QUERIES = [
   "bbq sauce",
   "pizza sauce",
   "ranch dressing",
+  "tartar sauce",
 ];

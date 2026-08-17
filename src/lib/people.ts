@@ -115,7 +115,7 @@ export function createPerson(name: string, pin: string) {
   const displayName = uniqueName(name);
   const code = digit(pin);
   const result = getDb()
-    .prepare("INSERT INTO guests (display_name, is_host, pin) VALUES (?, 0, ?)")
+    .prepare("INSERT INTO guests (display_name, is_host, pin, kitchen_on) VALUES (?, 0, ?, 0)")
     .run(displayName, code);
   return { people: listAdminPeople(), id: Number(result.lastInsertRowid) };
 }

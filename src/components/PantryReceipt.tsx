@@ -1,15 +1,19 @@
 "use client";
 
 import { DragEvent, FormEvent, useState } from "react";
-import { preparePantryPhotos } from "@/lib/photo-prep";
+import { isImageFile, openFilePicker, preparePantryPhotos } from "@/lib/photo-prep";
 import type { PantrySnap } from "@/components/PantrySnapshots";
 
 type Line = { name: string; price?: number };
 
 export function PantryReceipt({
   onAdded,
+  onAddPhoto,
+  photoLabel = "Photograph the shelves",
 }: {
   onAdded: (fridge: PantrySnap | null, pantry: PantrySnap | null, spice: PantrySnap | null) => void;
+  onAddPhoto?: () => void;
+  photoLabel?: string;
 }) {
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -19,11 +23,16 @@ export function PantryReceipt({
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
   const [dropOn, setDropOn] = useState(false);
+  const [open, setOpen] = useState(false);
 
-  function addFiles(list: FileList | File[] | null) {
+  function takeFiles(list: FileList | File[] | null) {
     if (!list) return;
-    const incoming = Array.from(list).filter((file) => file.type.startsWith("image/"));
-    if (!incoming.length) return;
+    const incoming = Array.from(list).filter(isImageFile);
+    if (!incoming.length) {
+      if (list.length) setError("That file is not a photo the house can use. Try a JPG, PNG, or HEIC.");
+      return;
+    }
+    setError("");
     const next = [...files, ...incoming].slice(0, 4);
     setFiles(next);
     setPreviews(next.map((file) => URL.createObjectURL(file)));
@@ -41,7 +50,7 @@ export function PantryReceipt({
     e.preventDefault();
     setError("");
     setOk("");
-    setBusy("Reading the receipt…");
+    setBusy("Looking for groceries…");
     try {
       const form = new FormData();
       if (files.length) {
@@ -51,10 +60,10 @@ export function PantryReceipt({
       if (paste.trim()) form.append("text", paste.trim());
       const res = await fetch("/api/pantry/receipt", { method: "POST", body: form });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not read receipt");
+      if (!res.ok) throw new Error(data.error || "Could not find groceries on that");
       setItems((data.items || []).map((row: Line) => ({ name: row.name })));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not read receipt");
+      setError(err instanceof Error ? err.message : "Could not find groceries on that");
     } finally {
       setBusy("");
     }
@@ -86,35 +95,62 @@ export function PantryReceipt({
     }
   }
 
+  if (!open) {
+    return (
+      <section className="mt-5">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="h-10 w-full rounded-xl border border-rule bg-card text-sm font-semibold text-muted"
+        >
+          Add from a photo or receipt
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className="mt-5 rounded-xl border border-rule bg-card p-3">
-      <p className="text-sm font-semibold">Add a receipt to this snapshot</p>
+      <p className="text-sm font-semibold">Add what you have</p>
       <p className="mt-1 text-xs text-muted">
-        Just bought groceries? Photo the receipt or paste a Target, Walmart, or DoorDash order. New items join the
-        current pantry — you do not re-photograph the fridge.
+        Photograph the food, or use a paper receipt or a pasted Target, Walmart, or DoorDash order.
       </p>
+      {onAddPhoto ? (
+        <button
+          type="button"
+          onClick={onAddPhoto}
+          className="mt-3 h-11 w-full rounded-xl bg-terracotta text-sm font-semibold text-white"
+        >
+          {photoLabel}
+        </button>
+      ) : null}
+      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-olive">Or a receipt</p>
       <form onSubmit={(e) => void readReceipt(e)} className="mt-3 space-y-2">
         <div className="flex gap-2">
-          <label className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl bg-terracotta text-sm font-semibold text-white">
+          <button
+            type="button"
+            onClick={() => openFilePicker(takeFiles, { camera: true })}
+            className="flex h-11 flex-1 items-center justify-center rounded-xl bg-terracotta text-sm font-semibold text-white"
+          >
             Take photo
-            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => addFiles(e.target.files)} />
-          </label>
-          <label
+          </button>
+          <button
+            type="button"
             onDragEnter={onUploadDrag}
             onDragOver={onUploadDrag}
             onDragLeave={onUploadDrag}
             onDrop={(e) => {
               e.preventDefault();
               setDropOn(false);
-              addFiles(e.dataTransfer.files);
+              takeFiles(e.dataTransfer.files);
             }}
-            className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold ${
+            onClick={() => openFilePicker(takeFiles, { multiple: true })}
+            className={`flex h-11 flex-1 items-center justify-center rounded-xl border text-sm font-semibold ${
               dropOn ? "border-olive bg-olive/15 text-olive" : "border-rule bg-cream"
             }`}
           >
             {dropOn ? "Drop photos" : "Upload"}
-            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addFiles(e.target.files)} />
-          </label>
+          </button>
         </div>
         {previews.length ? (
           <div className="flex gap-2 overflow-x-auto">
@@ -132,7 +168,7 @@ export function PantryReceipt({
           className="w-full rounded-xl border border-rule bg-cream px-3 py-2 text-sm"
         />
         <button type="submit" disabled={Boolean(busy) || (!files.length && !paste.trim())} className="h-11 w-full rounded-xl bg-olive text-sm font-semibold text-white disabled:opacity-50">
-          Read receipt
+          Find what I bought
         </button>
       </form>
       {items.length ? (

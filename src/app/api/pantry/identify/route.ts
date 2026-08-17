@@ -1,7 +1,7 @@
 import { requireGuest } from "@/lib/auth";
 import { jsonError } from "@/lib/http";
 import { dedupeItems } from "@/lib/pantry";
-import { identifyPantryItems } from "@/lib/vision";
+import { identifyPantryItems, pantryItemCap } from "@/lib/vision";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -30,8 +30,10 @@ export async function POST(request: Request) {
     if (photos.length + tiles.length > 24) {
       return Response.json({ error: "Too many photos at a time" }, { status: 400 });
     }
+    const rawKind = String(form.get("kind") || "");
+    const kind = rawKind === "spices" || rawKind === "garden" ? rawKind : "";
     const photoBytes = await readImages(photos);
-    const tileBytes = await readImages(tiles);
+    const tileBytes = kind === "garden" ? [] : await readImages(tiles);
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
@@ -39,12 +41,11 @@ export async function POST(request: Request) {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
         };
         try {
-          const rawKind = String(form.get("kind") || "");
-          const kind = rawKind === "spices" || rawKind === "garden" ? rawKind : "";
+          const cap = pantryItemCap(kind);
           const result = await identifyPantryItems(photoBytes, tileBytes, (items, provider) => {
-            send({ type: "items", items: dedupeItems(items), provider });
+            send({ type: "items", items: dedupeItems(items).slice(0, cap), provider });
           }, kind);
-          send({ type: "done", items: dedupeItems(result.items), provider: result.provider });
+          send({ type: "done", items: dedupeItems(result.items).slice(0, cap), provider: result.provider });
         } catch (error) {
           const message = error instanceof Error ? error.message : "Could not identify items";
           send({ type: "error", error: message });

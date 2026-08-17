@@ -14,5 +14,7 @@ describe("house suggestions", () => {
   it("trims names and labels kinds", () => {
     assert.equal(tidySuggestName("  Maangchi  "), "Maangchi");
     assert.equal(suggestKindLabel("instagram"), "Instagram");
+    assert.equal(suggestKindLabel("cook"), "Chef by name");
+    assert.equal(suggestKindLabel("recipe"), "By recipe name");
   });
 });

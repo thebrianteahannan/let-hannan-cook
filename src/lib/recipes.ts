@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { decodeHtml } from "@/lib/format";
 import type { IngredientLine, RecipeCard } from "@/lib/types";
 
 export type RecipeRow = {
@@ -66,25 +67,30 @@ export function ingredientsForMany(ids: number[]) {
   return out;
 }
 
-export function toCard(row: RecipeRow): RecipeCard {
+export function toCard(row: RecipeRow, ingredients?: IngredientLine[]): RecipeCard {
   return {
     id: row.id,
-    title: row.title,
-    summary: row.summary,
-    instructions: row.instructions,
+    title: decodeHtml(row.title),
+    summary: decodeHtml(row.summary),
+    instructions: decodeHtml(row.instructions),
     imagePath: row.image_path,
     imageUrl: row.image_url || "",
-    sourceName: row.source_name || "House pack",
+    sourceName: decodeHtml(row.source_name || "House pack"),
     sourceUrl: row.source_url || "",
     feedName: row.feed_name || "House",
     cookTimeMin: row.cook_time_min,
     servings: row.servings,
     cuisine: row.cuisine,
     protein: row.protein,
-    ingredients: ingredientsFor(row.id),
+    ingredients: ingredients ?? ingredientsFor(row.id),
     parentId: row.parent_id || null,
-    variantNote: row.variant_note || "",
+    variantNote: decodeHtml(row.variant_note || ""),
   };
+}
+
+export function toCards(rows: RecipeRow[]): RecipeCard[] {
+  const ings = ingredientsForMany(rows.map((row) => row.id));
+  return rows.map((row) => toCard(row, ings.get(row.id) || []));
 }
 
 export function recipeById(id: number) {
@@ -93,10 +99,11 @@ export function recipeById(id: number) {
 }
 
 export function listRecipePicks() {
-  return getDb()
+  const rows = getDb()
     .prepare(
       `SELECT id, title, cuisine, image_url AS imageUrl, cook_time_min AS cookTimeMin, protein,
-              parent_id AS parentId, variant_note AS variantNote
+              parent_id AS parentId, variant_note AS variantNote,
+              COALESCE(dish_kind, 'meal') AS dishKind
        FROM recipes WHERE active = 1 ORDER BY title`,
     )
     .all() as {
@@ -108,7 +115,9 @@ export function listRecipePicks() {
       protein: string;
       parentId: number | null;
       variantNote: string;
+      dishKind: "meal" | "sauce" | "dessert";
     }[];
+  return rows.map((row) => ({ ...row, title: decodeHtml(row.title), variantNote: decodeHtml(row.variantNote || "") }));
 }
 
 export function recipeCatalogStats() {

@@ -1,3 +1,27 @@
+const IMAGE_NAME = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
+
+export function isImageFile(file: File) {
+  return file.type.startsWith("image/") || IMAGE_NAME.test(file.name);
+}
+
+export function openFilePicker(onFiles: (files: FileList | null) => void, opts?: { multiple?: boolean; camera?: boolean }) {
+  const input = document.createElement("input");
+  input.type = "file";
+  if (opts?.multiple) input.multiple = true;
+  if (opts?.camera) input.setAttribute("capture", "environment");
+  input.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;opacity:0";
+  input.addEventListener(
+    "change",
+    () => {
+      onFiles(input.files);
+      input.remove();
+    },
+    { once: true },
+  );
+  document.body.appendChild(input);
+  input.click();
+}
+
 function loadImage(file: File) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const url = URL.createObjectURL(file);

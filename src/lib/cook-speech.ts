@@ -88,10 +88,78 @@ export function pickVoice(voices: VoiceInfo[]) {
 }
 
 let token = 0;
+let currentAudio: HTMLAudioElement | null = null;
+
+function hush() {
+  if (typeof window === "undefined") return;
+  currentAudio?.pause();
+  currentAudio = null;
+  window.speechSynthesis?.cancel();
+}
 
 export function stopCookSpeech() {
   token += 1;
-  if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+  hush();
+}
+
+async function fetchAva(text: string, pace: "step" | "overview") {
+  try {
+    const res = await fetch("/api/cook/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, pace }),
+    });
+    if (!res.ok) return null;
+    return await res.blob();
+  } catch {
+    return null;
+  }
+}
+
+function playBlob(blob: Blob, mine: number) {
+  return new Promise<void>((resolve) => {
+    if (mine !== token) {
+      resolve();
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    currentAudio = audio;
+    const done = () => {
+      URL.revokeObjectURL(url);
+      if (currentAudio === audio) currentAudio = null;
+      resolve();
+    };
+    audio.onended = done;
+    audio.onerror = done;
+    void audio.play().catch(done);
+  });
+}
+
+function speakBrowser(spoken: string, mine: number, rate: number) {
+  return new Promise<void>((resolve) => {
+    if (mine !== token || typeof window === "undefined" || !window.speechSynthesis) {
+      resolve();
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(spoken);
+    utter.rate = rate;
+    const voice = pickVoice(window.speechSynthesis.getVoices());
+    if (voice) utter.voice = voice as SpeechSynthesisVoice;
+    utter.onend = () => resolve();
+    utter.onerror = () => resolve();
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+async function playLine(spoken: string, mine: number, pace: "step" | "overview") {
+  const blob = await fetchAva(spoken, pace);
+  if (mine !== token) return;
+  if (blob) {
+    await playBlob(blob, mine);
+    return;
+  }
+  await speakBrowser(spoken, mine, pace === "overview" ? 1.08 : 0.92);
 }
 
 export function overviewLines(beats: CookBeat[]) {
@@ -99,77 +167,38 @@ export function overviewLines(beats: CookBeat[]) {
 }
 
 export function speakCook(text: string) {
-  if (typeof window === "undefined" || !window.speechSynthesis) return () => {};
+  if (typeof window === "undefined") return () => {};
   const spoken = forSpeech(text);
   if (!spoken) return () => {};
   const mine = ++token;
-  window.speechSynthesis.cancel();
-
-  const run = () => {
-    if (mine !== token) return;
-    const utter = new SpeechSynthesisUtterance(spoken);
-    utter.rate = 0.92;
-    utter.pitch = 1;
-    const voice = pickVoice(window.speechSynthesis.getVoices());
-    if (voice) utter.voice = voice as SpeechSynthesisVoice;
-    window.speechSynthesis.speak(utter);
-  };
-
-  window.setTimeout(() => {
-    if (mine !== token) return;
-    if (window.speechSynthesis.getVoices().length) run();
-    else window.speechSynthesis.addEventListener("voiceschanged", run, { once: true });
-  }, 80);
-
+  hush();
+  void playLine(spoken, mine, "step");
   return () => {
     if (mine === token) stopCookSpeech();
   };
 }
 
 export function speakCookAll(parts: string[], onStep?: (index: number) => void, onDone?: () => void) {
-  if (typeof window === "undefined" || !window.speechSynthesis) {
+  if (typeof window === "undefined") {
     onDone?.();
     return () => {};
   }
   const lines = parts.map((row) => forSpeech(row)).filter(Boolean);
   const mine = ++token;
-  window.speechSynthesis.cancel();
-
-  const run = () => {
-    if (mine !== token) return;
-    const voice = pickVoice(window.speechSynthesis.getVoices());
-    let i = 0;
-    const next = () => {
+  hush();
+  void (async () => {
+    let pending = lines[0] ? fetchAva(lines[0], "overview") : Promise.resolve(null);
+    for (let i = 0; i < lines.length; i += 1) {
       if (mine !== token) return;
-      if (i >= lines.length) {
-        onDone?.();
-        return;
-      }
       onStep?.(i);
-      const utter = new SpeechSynthesisUtterance(lines[i]);
-      utter.rate = 1.08;
-      utter.pitch = 1;
-      if (voice) utter.voice = voice as SpeechSynthesisVoice;
-      utter.onend = () => {
-        i += 1;
-        next();
-      };
-      utter.onerror = () => {
-        if (mine !== token) return;
-        i += 1;
-        next();
-      };
-      window.speechSynthesis.speak(utter);
-    };
-    next();
-  };
-
-  window.setTimeout(() => {
-    if (mine !== token) return;
-    if (window.speechSynthesis.getVoices().length) run();
-    else window.speechSynthesis.addEventListener("voiceschanged", run, { once: true });
-  }, 80);
-
+      const blob = await pending;
+      if (mine !== token) return;
+      if (i + 1 < lines.length) pending = fetchAva(lines[i + 1], "overview");
+      if (blob) await playBlob(blob, mine);
+      else await speakBrowser(lines[i], mine, 1.08);
+    }
+    if (mine === token) onDone?.();
+  })();
   return () => {
     if (mine === token) stopCookSpeech();
   };

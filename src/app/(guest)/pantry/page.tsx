@@ -1,14 +1,16 @@
 "use client";
 
-import { KeyboardEvent, useEffect, useMemo, useState } from "react";
+import { KeyboardEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { PantryCapture } from "@/components/PantryCapture";
 import { PantryReceipt } from "@/components/PantryReceipt";
-import { HouseholdBar } from "@/components/HouseholdBar";
+import { PantryFamilyBar, PantryFamilyWait } from "@/components/PantryFamilyBar";
+import { useTogether } from "@/components/HouseholdBar";
 import { PageLoading } from "@/components/PageLoading";
 import { PantryLookup } from "@/components/PantryLookup";
 import { PantrySnapshots, type PantrySnap } from "@/components/PantrySnapshots";
 import { PantryStaleNotice } from "@/components/PantryStaleNotice";
+import { loadPantryHome, readPantryCache, watchPantryCache, writePantryCache, type PantryHome } from "@/lib/pantry-cache";
 import { latestFoodCreatedAt } from "@/lib/pantry-fresh";
 
 type Tab = "fridge" | "pantry" | "spices" | "garden";
@@ -16,13 +18,8 @@ type SnapKind = "fridge" | "pantry" | "spice" | "garden";
 
 export default function PantryPage() {
   const router = useRouter();
-  const [catalog, setCatalog] = useState<string[]>([]);
-  const [spiceCatalog, setSpiceCatalog] = useState<string[]>([]);
-  const [gardenCatalog, setGardenCatalog] = useState<string[]>([]);
-  const [fridgeSnaps, setFridgeSnaps] = useState<PantrySnap[]>([]);
-  const [pantrySnaps, setPantrySnaps] = useState<PantrySnap[]>([]);
-  const [spiceSnaps, setSpiceSnaps] = useState<PantrySnap[]>([]);
-  const [gardenSnaps, setGardenSnaps] = useState<PantrySnap[]>([]);
+  const cached = useSyncExternalStore(watchPantryCache, readPantryCache, () => null);
+  const [home, setHome] = useState<PantryHome | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [highlight, setHighlight] = useState(-1);
@@ -31,39 +28,59 @@ export default function PantryPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editItems, setEditItems] = useState<string[]>([]);
   const [editDraft, setEditDraft] = useState("");
-  const [guestId, setGuestId] = useState<number | null>(null);
-  const [ready, setReady] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [kitchens, setKitchens] = useState(false);
+  const [together, setTogether] = useTogether();
+  const [scopeBusy, setScopeBusy] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [addFocus, setAddFocus] = useState<Tab | null>(null);
+  const [setupHint, setSetupHint] = useState("");
+  const didInit = useRef(false);
+  const loadGen = useRef(0);
+  const data = home ?? cached;
+  const catalog = data?.catalog || [];
+  const spiceCatalog = data?.spiceCatalog || [];
+  const gardenCatalog = data?.gardenCatalog || [];
+  const fridgeSnaps = data?.fridge || [];
+  const pantrySnaps = data?.pantry || [];
+  const spiceSnaps = data?.spices || [];
+  const gardenSnaps = data?.garden || [];
+  const guestId = data?.guestId ?? null;
+
+  function updateHome(apply: (cur: PantryHome) => PantryHome) {
+    setHome((prev) => {
+      const base = prev ?? cached;
+      if (!base) return prev;
+      const next = apply(base);
+      writePantryCache(next);
+      return next;
+    });
+  }
 
   useEffect(() => {
-    void Promise.all([
-      fetch("/api/me").then((res) => (res.ok ? res.json() : { guest: null })),
-      fetch("/api/pantry/catalog").then((res) => (res.ok ? res.json() : { items: [] })),
-      fetch("/api/pantry/spices").then((res) => (res.ok ? res.json() : { catalog: [] })),
-      fetch("/api/pantry/garden").then((res) => (res.ok ? res.json() : { catalog: [] })),
-      fetch("/api/pantry/snapshots?kind=fridge").then((res) => (res.ok ? res.json() : { snapshots: [] })),
-      fetch("/api/pantry/snapshots?kind=pantry").then((res) => (res.ok ? res.json() : { snapshots: [] })),
-      fetch("/api/pantry/snapshots?kind=spice").then((res) => (res.ok ? res.json() : { snapshots: [] })),
-      fetch("/api/pantry/snapshots?kind=garden").then((res) => (res.ok ? res.json() : { snapshots: [] })),
-    ]).then(([meData, catData, spiceData, gardenData, fridgeData, pantryData, spiceSnapData, gardenSnapData]) => {
-      const fridges = (fridgeData.snapshots || []) as PantrySnap[];
-      const shelves = (pantryData.snapshots || []) as PantrySnap[];
-      const spices = (spiceSnapData.snapshots || []) as PantrySnap[];
-      const gardens = (gardenSnapData.snapshots || []) as PantrySnap[];
-      setGuestId(meData.guest?.id ?? null);
-      setCatalog(catData.items || []);
-      setSpiceCatalog(spiceData.catalog || []);
-      setGardenCatalog(gardenData.catalog || []);
-      setFridgeSnaps(fridges);
-      setPantrySnaps(shelves);
-      setSpiceSnaps(spices);
-      setGardenSnaps(gardens);
-      setTab(fridges.length ? "fridge" : shelves.length ? "pantry" : spices.length ? "spices" : gardens.length ? "garden" : "fridge");
-      setAddOpen(!fridges.length && !shelves.length && !spices.length && !gardens.length);
-      setReady(true);
+    const gen = ++loadGen.current;
+    void loadPantryHome().then((result) => {
+      if (loadGen.current !== gen) return;
+      if (result === "unauthorized") {
+        router.replace("/");
+        return;
+      }
+      if (result) setHome(result);
     });
-  }, []);
+  }, [router]);
+
+  useEffect(() => {
+    if (!data || didInit.current) return;
+    didInit.current = true;
+    const empty = !data.fridge.length && !data.pantry.length && !data.spices.length && !data.garden.length;
+    setTab(data.fridge.length ? "fridge" : data.pantry.length ? "pantry" : data.spices.length ? "spices" : data.garden.length ? "garden" : "fridge");
+    setAddOpen(empty);
+    if (new URLSearchParams(window.location.search).get("add") === "fridge") {
+      setTab("fridge");
+      setAddOpen(true);
+      setAddFocus("fridge");
+    }
+  }, [data]);
 
   const editCatalog = tab === "spices" ? spiceCatalog : tab === "garden" ? gardenCatalog : catalog;
   const editSuggestions = useMemo(() => {
@@ -75,19 +92,140 @@ export default function PantryPage() {
       .slice(0, 8);
   }, [editCatalog, editDraft, editItems]);
 
-  function switchTab(next: Tab) {
+  function openFridgeCapture() {
+    setSearchOpen(false);
+    setPicked([]);
+    setEditingId(null);
+    setTab("fridge");
+    setAddOpen(true);
+    setAddFocus("fridge");
+  }
+
+  function finishAdd(next: Tab) {
     setTab(next);
     setAddOpen(false);
+    setAddFocus(null);
+    setSetupHint("");
+    setPicked([]);
+    setEditingId(null);
+  }
+
+  function openCurrentCapture() {
+    setSearchOpen(false);
+    setPicked([]);
+    setEditingId(null);
+    setAddOpen(true);
+    setAddFocus(null);
+    setSetupHint("");
+  }
+
+  function tabEmpty(id: Tab) {
+    if (id === "pantry") return pantrySnaps.length === 0;
+    if (id === "spices") return spiceSnaps.length === 0;
+    if (id === "garden") return gardenSnaps.length === 0;
+    return fridgeSnaps.length === 0;
+  }
+
+  function toggleAdd() {
+    if (tabEmpty(tab)) {
+      setAddOpen(true);
+      return;
+    }
+    setAddOpen((on) => !on);
+    setAddFocus(null);
+    setSetupHint("");
+    setSearchOpen(false);
+    setKitchens(false);
+    setPicked([]);
+    setEditingId(null);
+  }
+
+  function switchTab(next: Tab) {
+    setTab(next);
+    setAddOpen(tabEmpty(next));
+    setAddFocus(null);
     setPicked([]);
     setEditingId(null);
     setHighlight(-1);
   }
 
+  function addCapture() {
+    const kind = addFocus === "fridge" ? "fridge" : tab;
+    if (kind === "fridge") {
+      return (
+        <PantryCapture
+          key="fridge"
+          kind="fridge"
+          catalog={catalog}
+          hint="Milk, leftovers, produce, and anything that lives in the refrigerator."
+          placeholder="Or type a fridge item"
+          identifyLabel="Identify the fridge"
+          saveLabel="Save fridge"
+          onSaved={(snap) => {
+            updateHome((cur) => ({ ...cur, fridge: [snap, ...cur.fridge.filter((s) => s.id !== snap.id)] }));
+            finishAdd("fridge");
+          }}
+        />
+      );
+    }
+    if (kind === "pantry") {
+      return (
+        <PantryCapture
+          key="pantry"
+          kind="pantry"
+          catalog={catalog}
+          hint="Shelves and cupboards — cans, dry goods, oils. Not spices or garden plants."
+          placeholder="Or type a pantry item"
+          identifyLabel="Identify the pantry"
+          saveLabel="Save pantry"
+          onSaved={(snap) => {
+            updateHome((cur) => ({ ...cur, pantry: [snap, ...cur.pantry.filter((s) => s.id !== snap.id)] }));
+            finishAdd("pantry");
+          }}
+        />
+      );
+    }
+    if (kind === "spices") {
+      return (
+        <PantryCapture
+          key="spice"
+          kind="spice"
+          catalog={spiceCatalog}
+          hint="Photograph the spice rack. Photos stay with the snapshot, same as fridge and pantry."
+          placeholder="Or type a spice you have"
+          identifyLabel="Identify spices"
+          saveLabel="Save spices"
+          onSaved={(snap) => {
+            updateHome((cur) => ({ ...cur, spices: [snap, ...cur.spices.filter((s) => s.id !== snap.id)] }));
+            finishAdd("spices");
+          }}
+        />
+      );
+    }
+    return (
+      <PantryCapture
+        key="garden"
+        kind="garden"
+        catalog={gardenCatalog}
+        hint="Photograph herbs, vegetables, and fruit in the garden. Photos stay with the snapshot."
+        placeholder="Or type a plant you have"
+        identifyLabel="Identify garden plants"
+        saveLabel="Save garden"
+        onSaved={(snap) => {
+          updateHome((cur) => ({ ...cur, garden: [snap, ...cur.garden.filter((s) => s.id !== snap.id)] }));
+          finishAdd("garden");
+        }}
+      />
+    );
+  }
+
   function setSnaps(kind: SnapKind, apply: (rows: PantrySnap[]) => PantrySnap[]) {
-    if (kind === "spice") setSpiceSnaps(apply);
-    else if (kind === "garden") setGardenSnaps(apply);
-    else if (kind === "pantry") setPantrySnaps(apply);
-    else setFridgeSnaps(apply);
+    updateHome((cur) => {
+      if (kind === "spice") return { ...cur, spices: apply(cur.spices) };
+      if (kind === "garden") return { ...cur, garden: apply(cur.garden) };
+      if (kind === "pantry") return { ...cur, pantry: apply(cur.pantry) };
+      return { ...cur, fridge: apply(cur.fridge) };
+    });
   }
 
   function tabKind(): SnapKind {
@@ -114,9 +252,11 @@ export default function PantryPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not delete snapshots");
       const gone = new Set(ids);
-      setSnaps(tabKind(), (rows) => rows.filter((s) => !gone.has(s.id)));
+      const remaining = (tab === "spices" ? spiceSnaps : tab === "garden" ? gardenSnaps : tab === "pantry" ? pantrySnaps : fridgeSnaps).filter((s) => !gone.has(s.id));
+      setSnaps(tabKind(), () => remaining);
       setPicked([]);
       if (editingId && gone.has(editingId)) setEditingId(null);
+      if (!remaining.length) setAddOpen(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete snapshots");
     } finally {
@@ -217,21 +357,49 @@ export default function PantryPage() {
         onSaveEdit={() => void saveEdit()}
         onDelete={(ids) => void removeSnapshots(ids)}
         onDraftKey={onDraftKey}
+        onAdd={snaps.length ? toggleAdd : undefined}
+        adding={addOpen || !snaps.length}
+        lead={
+          addOpen || !snaps.length ? (
+            <>
+              {setupHint ? <p className="mt-3 text-sm font-semibold text-olive">{setupHint}</p> : null}
+              {addCapture()}
+            </>
+          ) : null
+        }
       />
     );
   }
 
   const tabClass = (id: Tab) => `min-h-10 flex-1 rounded-lg px-1 text-xs font-semibold ${tab === id ? "bg-olive text-white" : "text-muted"}`;
 
-  if (!ready) {
+  if (!data) {
     return <PageLoading page="pantry" />;
   }
 
   return (
     <main className="mx-auto max-w-lg px-4 pb-10 pt-6">
       <div className="flex items-start justify-between gap-3">
-        <h1 className="font-serif text-4xl">Pantry</h1>
+        <h1 className="font-serif text-4xl">My Food</h1>
         <div className="flex shrink-0 gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              setKitchens((on) => !on);
+              setSearchOpen(false);
+            }}
+            aria-label={kitchens ? "Hide family" : together ? "Family, together" : "Family"}
+            aria-pressed={kitchens}
+            className={`grid h-10 w-10 place-items-center rounded-xl border ${together ? "border-olive bg-olive text-white" : kitchens ? "border-olive bg-card text-olive" : "border-rule bg-card text-muted"}`}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="7.2" cy="7" r="2" />
+              <circle cx="16.8" cy="7" r="2" />
+              <path d="M4.6 18.5v-6.2c0-1 .8-1.8 1.8-1.8h.8" />
+              <path d="M19.4 18.5v-6.2c0-1-.8-1.8-1.8-1.8h-.8" />
+              <path d="M7.2 12.3h9.6" />
+            </svg>
+          </button>
           <button
             type="button"
             onClick={() => setSearchOpen((on) => !on)}
@@ -244,42 +412,24 @@ export default function PantryPage() {
               <path d="m16 16 4.5 4.5" />
             </svg>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAddOpen((on) => !on);
-              setSearchOpen(false);
-              setPicked([]);
-              setEditingId(null);
-            }}
-            aria-label={addOpen ? "Back to pantry lists" : "Add items"}
-            aria-pressed={addOpen}
-            className={`grid h-10 w-10 place-items-center rounded-xl border ${addOpen ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
         </div>
       </div>
-      <p className="mt-1 text-muted">Photograph the fridge and the pantry shelves separately. Spices and garden stay on their own lists. Available uses all of them as your items.</p>
-      {ready ? <PantryStaleNotice createdAt={latestFoodCreatedAt(fridgeSnaps, guestId)} onUpdate={() => setAddOpen(true)} /> : null}
-      <HouseholdBar
-        key={`${fridgeSnaps[0]?.id || 0}-${pantrySnaps[0]?.id || 0}-${spiceSnaps[0]?.id || 0}-${gardenSnaps[0]?.id || 0}`}
-        onChange={() => {
-          void Promise.all([
-            fetch("/api/pantry/snapshots?kind=fridge").then((res) => (res.ok ? res.json() : { snapshots: [] })),
-            fetch("/api/pantry/snapshots?kind=pantry").then((res) => (res.ok ? res.json() : { snapshots: [] })),
-            fetch("/api/pantry/snapshots?kind=spice").then((res) => (res.ok ? res.json() : { snapshots: [] })),
-            fetch("/api/pantry/snapshots?kind=garden").then((res) => (res.ok ? res.json() : { snapshots: [] })),
-          ]).then(([fridgeData, pantryData, spiceSnapData, gardenSnapData]) => {
-            setFridgeSnaps(fridgeData.snapshots || []);
-            setPantrySnaps(pantryData.snapshots || []);
-            setSpiceSnaps(spiceSnapData.snapshots || []);
-            setGardenSnaps(gardenSnapData.snapshots || []);
-          });
-        }}
-      />
+      {fridgeSnaps.length ? (
+        <PantryStaleNotice createdAt={latestFoodCreatedAt(fridgeSnaps, guestId)} onUpdate={openFridgeCapture} />
+      ) : null}
+      {kitchens ? (
+        <PantryFamilyBar
+          refresh={`${fridgeSnaps[0]?.id || 0}-${pantrySnaps[0]?.id || 0}-${spiceSnaps[0]?.id || 0}-${gardenSnaps[0]?.id || 0}`}
+          home={data}
+          onHome={(next, busy) => {
+            loadGen.current += 1;
+            setHome(next);
+            setScopeBusy(busy);
+          }}
+          onUnauthorized={() => router.replace("/")}
+          onTogether={setTogether}
+        />
+      ) : null}
       {searchOpen ? <PantryLookup onClose={() => setSearchOpen(false)} /> : null}
 
       <div className="mt-4 grid grid-cols-4 gap-1 rounded-xl border border-rule bg-card p-1">
@@ -297,80 +447,31 @@ export default function PantryPage() {
         </button>
       </div>
 
-      {addOpen || tab === "fridge" || tab === "pantry" ? (
+      {scopeBusy ? <PantryFamilyWait /> : snapshotList(tab === "spices" ? "spice" : tab === "garden" ? "garden" : tab === "pantry" ? "pantry" : "fridge")}
+
+      {scopeBusy || addOpen || tabEmpty(tab) ? null : tab === "fridge" || tab === "pantry" ? (
         <PantryReceipt
+          photoLabel={tab === "pantry" ? "Photograph the pantry" : "Photograph the fridge"}
+          onAddPhoto={openCurrentCapture}
           onAdded={(fridge, pantry, spice) => {
-            if (fridge) setFridgeSnaps((rows) => [fridge, ...rows.filter((s) => s.id !== fridge.id)]);
-            if (pantry) setPantrySnaps((rows) => [pantry, ...rows.filter((s) => s.id !== pantry.id)]);
-            if (spice) setSpiceSnaps((rows) => [spice, ...rows.filter((s) => s.id !== spice.id)]);
-            if (addOpen) switchTab(fridge ? "fridge" : pantry ? "pantry" : "spices");
+            updateHome((cur) => ({
+              ...cur,
+              fridge: fridge ? [fridge, ...cur.fridge.filter((s) => s.id !== fridge.id)] : cur.fridge,
+              pantry: pantry ? [pantry, ...cur.pantry.filter((s) => s.id !== pantry.id)] : cur.pantry,
+              spices: spice ? [spice, ...cur.spices.filter((s) => s.id !== spice.id)] : cur.spices,
+            }));
           }}
         />
-      ) : null}
-
-      {addOpen ? (
-        <>
-          <PantryCapture
-            kind="fridge"
-            catalog={catalog}
-            title="Fridge"
-            hint="Milk, leftovers, produce, and anything that lives in the refrigerator."
-            placeholder="Or type a fridge item"
-            identifyLabel="Identify the fridge"
-            saveLabel="Save fridge"
-            onSaved={(snap) => {
-              setFridgeSnaps((rows) => [snap, ...rows.filter((s) => s.id !== snap.id)]);
-              switchTab("fridge");
-            }}
-          />
-          <PantryCapture
-            kind="pantry"
-            catalog={catalog}
-            title="Pantry"
-            hint="Shelves and cupboards — cans, dry goods, oils. Not spices or garden plants."
-            placeholder="Or type a pantry item"
-            identifyLabel="Identify the pantry"
-            saveLabel="Save pantry"
-            onSaved={(snap) => {
-              setPantrySnaps((rows) => [snap, ...rows.filter((s) => s.id !== snap.id)]);
-              switchTab("pantry");
-            }}
-          />
-          <PantryCapture
-            kind="spice"
-            catalog={spiceCatalog}
-            title="Spices"
-            hint="Photograph the spice rack. Photos stay with the snapshot, same as fridge and pantry."
-            placeholder="Or type a spice you have"
-            identifyLabel="Identify spices"
-            saveLabel="Save spices"
-            onSaved={(snap) => {
-              setSpiceSnaps((rows) => [snap, ...rows.filter((s) => s.id !== snap.id)]);
-              switchTab("spices");
-            }}
-          />
-          <PantryCapture
-            kind="garden"
-            catalog={gardenCatalog}
-            title="Garden"
-            hint="Photograph herbs, vegetables, and fruit in the garden. Photos stay with the snapshot."
-            placeholder="Or type a plant you have"
-            identifyLabel="Identify garden plants"
-            saveLabel="Save garden"
-            onSaved={(snap) => {
-              setGardenSnaps((rows) => [snap, ...rows.filter((s) => s.id !== snap.id)]);
-              switchTab("garden");
-            }}
-          />
-        </>
-      ) : tab === "spices" ? (
-        snapshotList("spice")
-      ) : tab === "garden" ? (
-        snapshotList("garden")
-      ) : tab === "pantry" ? (
-        snapshotList("pantry")
       ) : (
-        snapshotList("fridge")
+        <section className="mt-5">
+          <button
+            type="button"
+            onClick={openCurrentCapture}
+            className="h-10 w-full rounded-xl border border-rule bg-card text-sm font-semibold text-muted"
+          >
+            Add from a photo
+          </button>
+        </section>
       )}
 
       {busy ? <p className="mt-4 text-sm text-olive">{busy}</p> : null}

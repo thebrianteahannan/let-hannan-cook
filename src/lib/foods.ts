@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { FOODS } from "@/lib/food-catalog";
+import { DECK_PAGE } from "@/lib/swipe";
 import { computePopularity } from "@/lib/week-plan";
 import type { Direction, FoodItem } from "@/lib/types";
 
@@ -33,9 +34,10 @@ export function foodDeckFor(guestId: number, aisle?: string): FoodItem[] {
        WHERE name NOT IN ('water', 'ice')
          ${useAisle ? "AND aisle = ?" : ""}
          AND id NOT IN (SELECT ingredient_id FROM food_swipes WHERE guest_id = ?)
-       ORDER BY RANDOM()`,
+       ORDER BY RANDOM()
+       LIMIT ?`,
     )
-    .all(...(useAisle ? [aisle, guestId] : [guestId])) as { id: number; name: string; aisle: string; imageUrl: string }[];
+    .all(...(useAisle ? [aisle, guestId, DECK_PAGE] : [guestId, DECK_PAGE])) as { id: number; name: string; aisle: string; imageUrl: string }[];
   return rows.map(toFood);
 }
 

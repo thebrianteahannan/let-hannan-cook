@@ -1,11 +1,14 @@
 import { getDb } from "@/lib/db";
 import type { DishKind } from "@/lib/dish-kind";
+import { decodeHtml } from "@/lib/format";
 import { eatFitHint, houseEatScore } from "@/lib/eat-style";
 import { presentEaters } from "@/lib/eat-style-store";
 import { ingredientsFor, ingredientsForMany, RECIPE_SELECT, type RecipeRow } from "@/lib/recipes";
 import { listPaidPrices } from "@/lib/receipts";
+import { ensureDessertRecipes } from "@/lib/dessert-recipes";
 import { ensureHouseSauceRecipes } from "@/lib/sauce-recipes";
 import { skipsByRecipe, listRecipeSkips } from "@/lib/recipe-skips";
+import { pairingHelps } from "@/lib/pairing-ideas";
 import { estimateRecipeMoney, moneyNameSkipped } from "@/lib/shop-prices";
 
 const STAPLES = new Set(["salt", "pepper", "black pepper", "water", "ice"]);
@@ -154,8 +157,14 @@ export function canonicalizeItems(raw: string[], catalog: string[]) {
   return out;
 }
 
+let catalogNames: string[] = [];
+let catalogAt = 0;
+
 export function catalogIngredientNames() {
-  return (getDb().prepare("SELECT name FROM ingredients ORDER BY name").all() as { name: string }[]).map((r) => r.name);
+  if (catalogNames.length && Date.now() - catalogAt < 15_000) return catalogNames;
+  catalogNames = (getDb().prepare("SELECT name FROM ingredients ORDER BY name").all() as { name: string }[]).map((r) => r.name);
+  catalogAt = Date.now();
+  return catalogNames;
 }
 
 export type PantryMatch = {
@@ -171,17 +180,69 @@ export type PantryMatch = {
   coverage: number;
   canMake: boolean;
   eatHint?: string;
+  paired?: boolean;
 };
 
+const prepMemo = new Map<string, { at: number; items: string[] }>();
+
 export function preparedPantry(pantryItems: string[]) {
-  return expandPantryItems(pantryItems, catalogIngredientNames());
+  const key = pantryItems.join("\n");
+  const hit = prepMemo.get(key);
+  if (hit && Date.now() - hit.at < 15_000) return hit.items;
+  const items = expandPantryItems(pantryItems, catalogIngredientNames());
+  if (prepMemo.size > 8) prepMemo.clear();
+  prepMemo.set(key, { at: Date.now(), items });
+  return items;
 }
 
-function gapsFor(ings: { name: string; optional: boolean }[], pantry: string[]) {
+type PantryIndex = { exact: Set<string>; byToken: Map<string, string[]> };
+
+function indexWords(name: string) {
+  const words = new Set<string>();
+  for (const t of tokens(name)) {
+    for (const v of expand(t)) words.add(v);
+  }
+  return words;
+}
+
+function indexPantry(items: string[]): PantryIndex {
+  const exact = new Set<string>();
+  const byToken = new Map<string, string[]>();
+  for (const item of items) {
+    exact.add(norm(item));
+    for (const t of indexWords(item)) {
+      const list = byToken.get(t);
+      if (list) list.push(item);
+      else byToken.set(t, [item]);
+    }
+  }
+  return { exact, byToken };
+}
+
+export function pantryIncludes(items: string[], name: string) {
+  return pantryHas(indexPantry(items), name);
+}
+
+function pantryHas(index: PantryIndex, name: string) {
+  const n = norm(name);
+  if (!n) return false;
+  if (index.exact.has(n)) return true;
+  const seen = new Set<string>();
+  for (const t of indexWords(name)) {
+    for (const item of index.byToken.get(t) || []) {
+      if (seen.has(item)) continue;
+      seen.add(item);
+      if (namesMatch(item, name)) return true;
+    }
+  }
+  return false;
+}
+
+function gapsFor(ings: { name: string; optional: boolean }[], index: PantryIndex) {
   const have: string[] = [];
   const missing: string[] = [];
   for (const ing of ings.filter((i) => !i.optional && !STAPLES.has(norm(i.name)))) {
-    if (pantry.some((p) => namesMatch(p, ing.name))) have.push(ing.name);
+    if (pantryHas(index, ing.name)) have.push(ing.name);
     else missing.push(ing.name);
   }
   return { have, missing };
@@ -191,8 +252,9 @@ function withMoney(
   ings: { name: string; quantity: number; unit: string; aisle: string; optional: boolean }[],
   pantry: string[],
   skipped: string[] = [],
+  index = indexPantry(pantry),
 ) {
-  const gaps = gapsFor(ings, pantry);
+  const gaps = gapsFor(ings, index);
   const shopNames = gaps.missing.filter((name) => !moneyNameSkipped(skipped, name));
   const money = estimateRecipeMoney(ings, shopNames, listPaidPrices(), skipped);
   return { ...gaps, cookCost: money.cook, shopCost: money.shop, skipped };
@@ -204,10 +266,11 @@ export function recipeNeed(recipeId: number, pantryItems: string[], pantryReady?
 
 export function recipeNeedMany(ids: number[], pantryItems: string[]) {
   const pantry = preparedPantry(pantryItems);
+  const index = indexPantry(pantry);
   const byId = ingredientsForMany(ids);
   const skips = skipsByRecipe(ids);
   const out = new Map<number, { have: string[]; missing: string[]; cookCost: number; shopCost: number; skipped: string[] }>();
-  for (const id of ids) out.set(id, withMoney(byId.get(id) || [], pantry, skips.get(id) || []));
+  for (const id of ids) out.set(id, withMoney(byId.get(id) || [], pantry, skips.get(id) || [], index));
   return out;
 }
 
@@ -215,47 +278,48 @@ export function matchPantryRecipes(
   pantryItems: string[],
   dishKind: DishKind = "meal",
   skip?: (title: string, ingredients: string[]) => boolean,
+  limit = 40,
+  viewerId?: number,
 ): PantryMatch[] {
   ensureHouseSauceRecipes();
+  ensureDessertRecipes();
   const recipes = getDb()
     .prepare(`SELECT ${RECIPE_SELECT} FROM recipes WHERE active = 1 AND COALESCE(dish_kind, 'meal') = ?`)
     .all(dishKind) as RecipeRow[];
 
-  const matches: PantryMatch[] = [];
   const ids = recipes.map((row) => row.id);
   const byId = ingredientsForMany(ids);
-  const needs = recipeNeedMany(ids, pantryItems);
+  const index = indexPantry(preparedPantry(pantryItems));
   const minIngs = dishKind === "sauce" ? 2 : 3;
-  const eaters = presentEaters();
+  const eaters = presentEaters(viewerId);
   const styles = eaters.map((row) => row.eatStyle);
   const ranked: (PantryMatch & { eatScore: number })[] = [];
   for (const row of recipes) {
     const ings = byId.get(row.id) || [];
-    if (skip?.(row.title, ings.map((ing) => ing.name))) continue;
-    const { have, missing, cookCost, shopCost } = needs.get(row.id) || { have: [], missing: [], cookCost: 0, shopCost: 0 };
+    const title = decodeHtml(row.title);
+    if (skip?.(title, ings.map((ing) => ing.name))) continue;
+    const { have, missing } = gapsFor(ings, index);
     const counted = have.length + missing.length;
-    if (counted < minIngs) continue;
-    if (!have.length) continue;
-    const coverage = have.length / counted;
-    const plate = { title: row.title, protein: row.protein, ingredients: [...have, ...missing] };
+    if (counted < minIngs || !have.length) continue;
+    const plate = { title, protein: row.protein, ingredients: [...have, ...missing] };
     ranked.push({
       id: row.id,
-      title: row.title,
+      title,
       imageUrl: row.image_url || "",
       cuisine: row.cuisine,
       cookTimeMin: row.cook_time_min,
       have,
       missing,
-      cookCost,
-      shopCost,
-      coverage,
+      cookCost: 0,
+      shopCost: 0,
+      coverage: have.length / counted,
       canMake: missing.length === 0,
       eatHint: eatFitHint(eaters, plate) || undefined,
       eatScore: houseEatScore(styles, plate),
     });
   }
 
-  return ranked
+  const top = ranked
     .sort(
       (a, b) =>
         Number(b.canMake) - Number(a.canMake) ||
@@ -263,7 +327,97 @@ export function matchPantryRecipes(
         b.coverage - a.coverage ||
         a.missing.length - b.missing.length,
     )
-    .slice(0, 40)
-    .map(({ eatScore: _eatScore, ...row }) => row);
+    .slice(0, limit);
+  const priced = top.length ? recipeNeedMany(top.map((row) => row.id), pantryItems) : null;
+  return top.map(({ eatScore: _eatScore, ...row }) => {
+    const need = priced?.get(row.id);
+    return { ...row, cookCost: need?.cookCost ?? 0, shopCost: need?.shopCost ?? 0 };
+  });
+}
+
+export function matchTogetherRecipes(
+  mineItems: string[],
+  combinedItems: string[],
+  soloItems: string[][],
+  dishKind: DishKind = "meal",
+  skip?: (title: string, ingredients: string[]) => boolean,
+  limit = 40,
+  viewerId?: number,
+): PantryMatch[] {
+  ensureHouseSauceRecipes();
+  ensureDessertRecipes();
+  const recipes = getDb()
+    .prepare(`SELECT ${RECIPE_SELECT} FROM recipes WHERE active = 1 AND COALESCE(dish_kind, 'meal') = ?`)
+    .all(dishKind) as RecipeRow[];
+  const byId = ingredientsForMany(recipes.map((row) => row.id));
+  const combined = indexPantry(preparedPantry(combinedItems));
+  const mineIdx = indexPantry(preparedPantry(mineItems));
+  const solos = soloItems.map((items) => indexPantry(preparedPantry(items)));
+  const minIngs = dishKind === "sauce" ? 2 : 3;
+  const eaters = presentEaters(viewerId);
+  const styles = eaters.map((row) => row.eatStyle);
+  type Ranked = PantryMatch & { eatScore: number };
+  const unlocked: Ranked[] = [];
+  const mine: Ranked[] = [];
+
+  function rank(row: RecipeRow, title: string, gaps: { have: string[]; missing: string[] }, paired: boolean): Ranked | null {
+    const counted = gaps.have.length + gaps.missing.length;
+    if (counted < minIngs || !gaps.have.length) return null;
+    const plate = { title, protein: row.protein, ingredients: [...gaps.have, ...gaps.missing] };
+    return {
+      id: row.id,
+      title,
+      imageUrl: row.image_url || "",
+      cuisine: row.cuisine,
+      cookTimeMin: row.cook_time_min,
+      have: gaps.have,
+      missing: gaps.missing,
+      cookCost: 0,
+      shopCost: 0,
+      coverage: gaps.have.length / counted,
+      canMake: gaps.missing.length === 0,
+      eatHint: eatFitHint(eaters, plate) || undefined,
+      paired,
+      eatScore: houseEatScore(styles, plate),
+    };
+  }
+
+  const byScore = (a: Ranked, b: Ranked) =>
+    Number(b.canMake) - Number(a.canMake) || b.eatScore - a.eatScore || b.coverage - a.coverage || a.missing.length - b.missing.length;
+
+  for (const row of recipes) {
+    const ings = byId.get(row.id) || [];
+    const title = decodeHtml(row.title);
+    if (skip?.(title, ings.map((ing) => ing.name))) continue;
+    const together = gapsFor(ings, combined);
+    const unlockedRow = rank(row, title, together, true);
+    if (unlockedRow && pairingHelps(together.missing.length, solos.map((idx) => gapsFor(ings, idx).missing.length))) {
+      unlocked.push(unlockedRow);
+    }
+    const mineRow = rank(row, title, gapsFor(ings, mineIdx), false);
+    if (mineRow) mine.push(mineRow);
+  }
+
+  const seen = new Set<number>();
+  const picked: Ranked[] = [];
+  for (const row of unlocked.sort(byScore)) {
+    if (picked.length >= limit) break;
+    seen.add(row.id);
+    picked.push(row);
+  }
+  for (const row of mine.sort(byScore)) {
+    if (picked.length >= limit) break;
+    if (seen.has(row.id)) continue;
+    picked.push(row);
+  }
+
+  const pairedIds = picked.filter((row) => row.paired).map((row) => row.id);
+  const mineIds = picked.filter((row) => !row.paired).map((row) => row.id);
+  const pairedNeed = pairedIds.length ? recipeNeedMany(pairedIds, combinedItems) : null;
+  const mineNeed = mineIds.length ? recipeNeedMany(mineIds, mineItems) : null;
+  return picked.map(({ eatScore: _eatScore, ...row }) => {
+    const need = (row.paired ? pairedNeed : mineNeed)?.get(row.id);
+    return { ...row, cookCost: need?.cookCost ?? 0, shopCost: need?.shopCost ?? 0 };
+  });
 }
 

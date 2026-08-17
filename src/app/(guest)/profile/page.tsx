@@ -79,9 +79,9 @@ export default function ProfilePage() {
       {tab === "likes" ? (
         <section className="mt-6">
           <PersonTaste taste={data.taste} mine />
-          <p className="mt-4 text-sm text-muted">From Vote. Passes stay off this list.</p>
+          <p className="mt-4 text-sm text-muted">From Like // Pass. Passes stay off this list.</p>
           {!data.likes.length ? (
-            <p className="mt-3 text-sm text-muted">Nothing liked yet. Swipe on Vote and they show up here.</p>
+            <p className="mt-3 text-sm text-muted">Nothing liked yet. Like cards on Like // Pass and they show up here.</p>
           ) : (
             data.likes.map((group) => (
               <div key={group.kind} className="mt-4">

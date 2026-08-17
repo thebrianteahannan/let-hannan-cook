@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, KeyboardEvent } from "react";
+import { FormEvent, KeyboardEvent, type ReactNode, useEffect, useState } from "react";
 
 export type PantrySnap = {
   id: number;
@@ -14,19 +14,61 @@ export type PantrySnap = {
 };
 
 function PhotoStrip({ photos, large = false }: { photos: { id: number; url: string }[]; large?: boolean }) {
+  const [zoom, setZoom] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!zoom) return;
+    function onKey(e: globalThis.KeyboardEvent) {
+      if (e.key === "Escape") setZoom(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoom]);
+
   if (!photos.length) return null;
+
+  function openPhoto(url: string) {
+    setZoom(url);
+  }
+
   return (
-    <div className={`flex gap-2 overflow-x-auto ${large ? "mt-2" : "mt-1"}`}>
-      {photos.map((photo) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={photo.id}
-          src={photo.url}
-          alt=""
-          className={`shrink-0 rounded-lg object-cover ${large ? "h-40 w-40" : "h-12 w-12"}`}
-        />
-      ))}
-    </div>
+    <>
+      {large ? (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {photos.map((photo) => (
+            <button key={photo.id} type="button" onClick={() => openPhoto(photo.url)} className="block overflow-hidden rounded-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo.url} alt="" className="aspect-[3/4] w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-1 flex gap-2 overflow-x-auto">
+          {photos.map((photo) => (
+            <button key={photo.id} type="button" onClick={() => openPhoto(photo.url)} className="shrink-0 overflow-hidden rounded-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo.url} alt="" className="h-12 w-12 object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+      {zoom ? (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/70 p-4" onClick={() => setZoom(null)}>
+          <button
+            type="button"
+            aria-label="Close photo"
+            onClick={() => setZoom(null)}
+            className="absolute right-3 top-[calc(0.75rem+env(safe-area-inset-top,0px))] grid h-10 w-10 place-items-center rounded-xl border border-rule bg-card text-ink"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={zoom} alt="" className="max-h-[90dvh] max-w-full rounded-xl object-contain" onClick={(e) => e.stopPropagation()} />
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -58,6 +100,9 @@ export function PantrySnapshots({
   empty = "No snapshots yet. Add items and save one.",
   addPlaceholder = "Add an item",
   currentGroups,
+  onAdd,
+  adding = false,
+  lead,
 }: {
   snapshots: PantrySnap[];
   latest: PantrySnap | null;
@@ -82,6 +127,9 @@ export function PantrySnapshots({
   empty?: string;
   addPlaceholder?: string;
   currentGroups?: { label: string; items: string[]; photos: { id: number; url: string }[] }[];
+  onAdd?: () => void;
+  adding?: boolean;
+  lead?: ReactNode;
 }) {
   function addEditItem(e: FormEvent) {
     e.preventDefault();
@@ -96,44 +144,68 @@ export function PantrySnapshots({
     <section className="mt-5">
       <div className="flex items-end justify-between gap-2">
         <h2 className="font-serif text-2xl">{title}</h2>
-        {snapshots.length ? (
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setPicked(picked.length === snapshots.length ? [] : snapshots.map((s) => s.id))} className="text-xs font-semibold text-olive">
-              {picked.length === snapshots.length ? "Clear" : "Select all"}
-            </button>
-            {picked.length ? (
-              <button type="button" disabled={busy} onClick={() => onDelete(picked)} className="text-xs font-semibold text-pass">
-                Delete selected ({picked.length})
+        <div className="flex items-center gap-2">
+          {snapshots.length && !adding ? (
+            <>
+              <button type="button" onClick={() => setPicked(picked.length === snapshots.length ? [] : snapshots.map((s) => s.id))} className="text-xs font-semibold text-olive">
+                {picked.length === snapshots.length ? "Clear" : "Select all"}
               </button>
-            ) : null}
+              {picked.length ? (
+                <button type="button" disabled={busy} onClick={() => onDelete(picked)} className="text-xs font-semibold text-pass">
+                  Delete selected ({picked.length})
+                </button>
+              ) : null}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (window.confirm(`Delete all ${snapshots.length} ${noun} snapshots?`)) onDelete(snapshots.map((s) => s.id));
+                }}
+                className="text-xs font-semibold text-pass"
+              >
+                Delete all
+              </button>
+            </>
+          ) : null}
+          {onAdd ? (
             <button
               type="button"
-              disabled={busy}
-              onClick={() => {
-                if (window.confirm(`Delete all ${snapshots.length} ${noun} snapshots?`)) onDelete(snapshots.map((s) => s.id));
-              }}
-              className="text-xs font-semibold text-pass"
+              onClick={onAdd}
+              aria-label={adding ? "Back to list" : "Add items"}
+              aria-pressed={adding}
+              className={`grid h-10 w-10 place-items-center rounded-xl border ${adding ? "border-olive bg-olive text-white" : "border-rule bg-card text-muted"}`}
             >
-              Delete all
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
             </button>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
-      {!snapshots.length ? <p className="mt-3 text-sm text-muted">{empty}</p> : (
+      {lead}
+      {adding ? null : !snapshots.length ? <p className="mt-3 text-sm text-muted">{empty}</p> : (
         <>
           <ul className="mt-3 divide-y divide-rule rounded-xl border border-rule bg-card">
-            {snapshots.map((snap) => (
-              <li key={snap.id} className={`px-3 py-2 ${snap.id === latest?.id ? "bg-olive/10" : ""}`}>
-                <div className="flex items-center gap-2">
+            {snapshots.map((snap) => {
+              const current = snap.id === latest?.id;
+              return (
+              <li key={snap.id} className={`relative px-3 py-2 ${current ? "bg-olive/10" : ""}`}>
+                {current ? (
+                  <span className="absolute right-2 top-2 rounded-full bg-olive px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                    Current
+                  </span>
+                ) : null}
+                <div className={`flex items-center gap-2 ${current ? "pt-5" : ""}`}>
                   <input
                     type="checkbox"
-                    checked={picked.includes(snap.id)}
+                    checked={current || picked.includes(snap.id)}
+                    disabled={current}
                     onChange={() => setPicked(picked.includes(snap.id) ? picked.filter((id) => id !== snap.id) : [...picked, snap.id])}
                     className="h-4 w-4 shrink-0"
-                    aria-label={`Select ${formatWhen(snap.createdAt)}`}
+                    aria-label={current ? `Current snapshot ${formatWhen(snap.createdAt)}` : `Select ${formatWhen(snap.createdAt)}`}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">{formatWhen(snap.createdAt)}{snap.id === latest?.id ? " · Current" : ""}</p>
+                    <p className="text-sm font-semibold">{formatWhen(snap.createdAt)}</p>
                     <p className="text-xs text-muted">
                       {snap.items.length} {noun}
                       {snap.photos.length ? ` · ${snap.photos.length} photo${snap.photos.length === 1 ? "" : "s"}` : ""}
@@ -202,7 +274,8 @@ export function PantrySnapshots({
                   </div>
                 ) : null}
               </li>
-            ))}
+              );
+            })}
           </ul>
           {latest && editingId === null ? (
             <>

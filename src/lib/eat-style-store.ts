@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { tidyEatNote, tidyEatStyle } from "@/lib/eat-style";
-import { listKitchens } from "@/lib/household";
+import { justMineKitchen, listKitchens } from "@/lib/household";
 
 export type EaterStyle = {
   id: number;
@@ -22,10 +22,12 @@ export function eatStyleByGuest() {
   return new Map(rows.map((row) => [row.id, { eatStyle: row.eatStyle || "", eatNote: row.eatNote || "" }]));
 }
 
-export function presentEaters(): EaterStyle[] {
+export function presentEaters(viewerId?: number): EaterStyle[] {
   const styles = eatStyleByGuest();
+  const mine = justMineKitchen(viewerId);
   return listKitchens()
     .filter((row) => row.eatingOn)
+    .filter((row) => !mine || row.id === viewerId)
     .map((row) => {
       const cur = styles.get(row.id);
       return {

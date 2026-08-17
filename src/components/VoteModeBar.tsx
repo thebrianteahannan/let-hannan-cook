@@ -6,15 +6,19 @@ export function VoteModeBar({
   mode,
   counts,
   onMode,
+  className = "",
+  blurbClassName = "",
 }: {
   mode: VoteMode;
   counts?: { available: number; cooking: number; cooked: number };
   onMode: (mode: VoteMode) => void;
+  className?: string;
+  blurbClassName?: string;
 }) {
   const current = VOTE_MODE_INFO.find((row) => row.id === mode) || VOTE_MODE_INFO[0];
   return (
-    <div className="mb-2">
-      <div className="chip-row flex gap-1 overflow-x-auto pb-1">
+    <div className={`mb-2 ${className}`}>
+      <div className="chip-row flex gap-1 overflow-x-auto pb-1 md:pb-0">
         {VOTE_MODE_INFO.map((row) => {
           const n = row.id === "all" ? null : counts?.[row.id];
           return (
@@ -32,7 +36,7 @@ export function VoteModeBar({
           );
         })}
       </div>
-      <p className="text-xs text-muted">{current.blurb}</p>
+      <p className={`text-xs text-muted ${blurbClassName}`}>{current.blurb}</p>
     </div>
   );
 }
